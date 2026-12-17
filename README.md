@@ -37,7 +37,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **BPM box** in FL Studio style: drag for 1 BPM steps, Ctrl / Shift / right-drag for 0.01 steps, mouse wheel, or double-click to type. **Tap** for tap tempo.
 - **Metronome** with its own volume. It plays on the speakers only and is never recorded by Edison.
 - **One-click recording:** press the red record/monitor button (●) on a track, then **Rec**. Input monitoring is per track.
-- **Master** fader, plus a separate **Listen** knob that changes only what you hear, not what gets rendered.
+- No master fader on purpose: the master output is exactly what your master inserts produce, so Edison and the loudness meter always see the same signal. Use the **Listen** knob to change how loud you monitor; it never affects the render.
 - Stereo peak meter on the master and a level meter on every track.
 
 ## Mixing and routing
