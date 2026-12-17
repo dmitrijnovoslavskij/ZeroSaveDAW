@@ -22,6 +22,8 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **Move (V):** drag clips. Dragging one selected clip moves every selected clip together.
 - **Cut (C):** split a clip at the click point.
 - **Select (S):** drag a box to select many clips at once across several tracks. Ctrl adds to the selection.
+- **Ctrl+C / Ctrl+V** copy and paste clips. Paste lands at the **mouse cursor**, not the playhead, on the track under the cursor (grid snap applies, Alt to disable).
+- **Ctrl+B** duplicates the selected clips right after the selection, back to back. Press it again to keep chaining copies.
 - **Delete / Backspace** removes the selected clips (or the selected tracks if no clip is selected). **Ctrl+A** selects all clips.
 - Hold **Alt** to disable grid snap (snap is 1/16 note).
 - **Loop:** right-drag on the ruler to set a loop region, right-click the ruler to clear it.
@@ -121,6 +123,9 @@ Notes:
 | Mouse wheel over an insert slot | Move that plugin up / down the chain (FL Studio style) |
 | Delete, Backspace | Delete selected clips (or tracks) |
 | Ctrl+A | Select all clips |
+| Ctrl+C | Copy selected clips |
+| Ctrl+V | Paste at the mouse cursor (on the track under the cursor) |
+| Ctrl+B | Duplicate the selection right after itself, back to back (FL Studio style) |
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
 
