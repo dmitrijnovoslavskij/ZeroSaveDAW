@@ -46,6 +46,8 @@ Every track has an **FX** window with:
 2. **Sends** (post-fader) to Group tracks. Starts with one, add more with **+ Send**.
 3. **Buses.** Route the whole track output into one or more Group tracks for shared processing. Empty means the track goes straight to Master. Add more with **+ Bus**.
 
+The **Master FX** window also has a **loudness meter** (EBU R128 / ITU-R BS.1770) under the insert slots, measured on the master output: long-term (integrated, gated) LUFS, short-term (3 s) LUFS, momentary LUFS, and loudness range (LRA) in LU, with a -14 LUFS reference mark and a **Reset** button. It keeps measuring even when the window is closed.
+
 Groups can send and bus to groups further down the list, so feedback loops are impossible. The Master has its own 10 insert slots (**Master FX**).
 
 Each track header has Mute, Solo, input monitor / record arm, FX, Track/Group switch, Trim, Delete and a volume fader.
