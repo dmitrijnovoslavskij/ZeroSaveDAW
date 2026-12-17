@@ -10,7 +10,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **Portable.** A single `ZeroSaveDAW.exe`, runs from any folder or USB stick.
 - **One window.** A Pro Tools style playlist: tracks, groups, inserts, sends and buses all live in the playlist. There is no separate mixer window.
 - **Crash-proof VST3 hosting.** Every VST3 plugin runs in its own process. If a plugin crashes, only that plugin dies: its slot is bypassed and the DAW keeps playing.
-- **Waves and UAD support.** Waves (WaveShell VST3) and UAD VST3 plugins load like any other VST3.
+- **UAD support.** UAD VST3 plugins load like any other VST3. Waves (WaveShell) is skipped on purpose, see below.
 - **Shared audio.** Uses Windows Audio (WASAPI shared mode), so you can still hear your browser, player and other apps while the DAW is running.
 - **Built-in stock plugins** with visual editors, inspired by the tools engineers already know.
 
@@ -18,6 +18,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 
 - Tracks and Group tracks in one playlist, with a bar/beat grid that follows the session tempo.
 - Drag and drop audio files (WAV, AIFF, FLAC, MP3, OGG) or use **Import**.
+- **Stacked sub-rows:** clips that overlap on the same track (for example two takes recorded over the same bars) are shown under each other instead of on top of each other. The track grows taller automatically and both clips still play.
 - **Move (V):** drag clips. Dragging one selected clip moves every selected clip together.
 - **Cut (C):** split a clip at the click point.
 - **Select (S):** drag a box to select many clips at once across several tracks. Ctrl adds to the selection.
@@ -41,7 +42,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 
 Every track has an **FX** window with:
 
-1. **10 insert slots.** Each slot has its own Wet/Dry control, and every plugin gets In gain and Out gain.
+1. **10 insert slots.** Each slot has its own Wet/Dry control, and every plugin gets In gain and Out gain. Scroll the mouse wheel over a slot to move its plugin up or down the chain.
 2. **Sends** (post-fader) to Group tracks. Starts with one, add more with **+ Send**.
 3. **Buses.** Route the whole track output into one or more Group tracks for shared processing. Empty means the track goes straight to Master. Add more with **+ Bus**.
 
@@ -52,7 +53,7 @@ Each track header has Mute, Solo, input monitor / record arm, FX, Track/Group sw
 ## Automation
 
 - Draw volume automation directly on any track with **Points (P)** or **Draw (D)**.
-- Automate **any control**: stock plugin knobs, insert Wet/Dry, In gain, Out gain, and parameters inside VST3 plugins (including Waves and UAD).
+- Automate **any control**: stock plugin knobs, insert Wet/Dry, In gain, Out gain, and parameters inside VST3 plugins (including UAD).
   1. Press **Learn**.
   2. Move the control you want to automate.
   3. Press **+ Automation**. A dedicated automation track appears under the track. Edit it with Points or Draw.
@@ -77,16 +78,18 @@ Undo (Ctrl+Z) and Redo (Ctrl+Y) cover clip edits, cuts, moves, deletes, tracks, 
 | **Delay** | Stereo delay with feedback, tone filter, ping-pong and **Sync to BPM** (1/1 to 1/16, dotted and triplet values). |
 | **Chorus / Flanger** | Modulated delay for chorus through flanger sounds: Rate, Depth, Delay, Feedback, Mix. |
 | **Stereo Widener** | Mid/side width control. |
-| **Edison** | The only way to export. Put it on an insert (usually the last Master slot), choose a WAV file, press Play. It records whatever reaches its slot to a 24-bit WAV. |
+| **Edison** | The only way to export. Put it on an insert (usually the last Master slot), press Record and Play. When you stop, it trims the silence at the start and end and asks where to save the 24-bit WAV. |
 
 ## How rendering works
 
 There is no "Export" or "Bounce" dialog. Rendering is done by **Edison**, a recorder plugin:
 
 1. Open **Master FX** and put **Edison** in the last slot.
-2. Press **Record...** and choose where to save the WAV.
-3. Play the part of the song you want.
-4. Press **Stop and save**.
+2. Press **Record**, then **Play** the part of the song you want.
+3. Press **Stop** in Edison.
+4. Edison trims the silence at the start and end (below -60 dBFS), then asks where to save the WAV. Cancel to discard the take.
+
+While recording, the take goes to a temporary file that is deleted as soon as you stop.
 
 The WAV is the only file ZeroSave DAW ever writes for you.
 
@@ -100,7 +103,7 @@ The WAV is the only file ZeroSave DAW ever writes for you.
 
 Notes:
 
-- Waves plugins need Waves Central and valid licenses installed on the machine.
+- **Waves is not supported.** Any `WaveShell` file is skipped during the scan, so Waves plugins never appear in the browser. WaveShell behaves badly in many third-party hosts, and skipping it keeps scanning fast and stable.
 - UAD-2 plugins need a connected Apollo or UAD DSP device. UADx (native) plugins work without hardware.
 - VST2 and CLAP are not supported. Only VST3.
 
@@ -112,6 +115,8 @@ Notes:
 | Home | Go to start |
 | V / C / P / D / S | Move / Cut / Points / Draw / Select tool |
 | Alt (while dragging) | Disable grid snap |
+| Ctrl + mouse wheel | Zoom the playlist in / out around the mouse |
+| Mouse wheel over an insert slot | Move that plugin up / down the chain (FL Studio style) |
 | Delete, Backspace | Delete selected clips (or tracks) |
 | Ctrl+A | Select all clips |
 | Ctrl+Z | Undo |
@@ -128,7 +133,7 @@ Notes:
 - Changing the sample rate after importing audio makes existing clips play at the wrong speed. Set the sample rate first.
 - Inserts on the Master can't be automated yet. Put the plugin on a Group track and bus your tracks into it.
 - Undo restores VST3 parameter values, but not a full preset change inside a plugin.
-- The VST3 plugin list is not saved (by design), so plugins are rescanned at every start. Large Waves collections can take a while.
+- The VST3 plugin list is not saved (by design), so plugins are rescanned at every start.
 
 ## Building from source
 
