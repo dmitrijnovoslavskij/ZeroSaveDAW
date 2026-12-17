@@ -2,16 +2,16 @@
 
 A portable, single-window DAW for Windows that never saves a project.
 
-ZeroSave DAW is one `.exe`. There is no installer, no project file and no settings left behind. You open it, record, edit and mix, and the only thing that survives when you close it is the audio you render with **Edison**. Tracks, edits, automation and plugin settings are gone the moment the window closes. It is built for quick sessions where you want to get an idea down and walk away with a WAV, not a folder of project files.
+ZeroSave DAW is one `.exe`. There is no installer, no project file and no settings left behind. You open it, record, edit and mix, and the only thing that survives when you close it is the audio you render with the **Recorder**. Tracks, edits, automation and plugin settings are gone the moment the window closes. It is built for quick sessions where you want to get an idea down and walk away with a WAV, not a folder of project files.
 
 ## Highlights
 
 - **Zero persistence.** No project files, no registry entries, no config files. Close the window and the session is gone.
 - **Portable.** A single `ZeroSaveDAW.exe` that runs from any folder or USB stick and depends only on Windows system libraries.
-- **One window.** A Pro Tools style playlist: tracks, groups, automation, inserts, sends and buses are all reached from the playlist. There is no separate mixer window.
+- **One window.** A playlist where tracks, groups, automation, inserts, sends and buses are all reached from the playlist. There is no separate mixer window.
 - **Crash-proof VST3 hosting.** Every VST3 plugin runs in its own process. If a plugin crashes, only that plugin dies: its slot is bypassed and the DAW keeps playing.
 - **Shared audio.** Uses Windows Audio (WASAPI shared mode), so your browser, player and other apps keep playing while the DAW is open.
-- **16 built-in plugins** with visual editors: two EQs, compressor, limiter, gate, de-esser, denoiser, saturator, reverb, delay, a reverb + delay combo, a low / high cut filter, chorus/flanger, a one-knob vocal effects unit, stereo widener and the Edison recorder.
+- **16 built-in plugins** with visual editors: two EQs, compressor, limiter, gate, de-esser, denoiser, saturator, reverb, delay, a reverb + delay combo, a low / high cut filter, chorus/flanger, a one-knob vocal effects unit, stereo widener and the Recorder recorder.
 
 ## Quick start
 
@@ -19,7 +19,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 2. Drag audio files into the window (or use **Import**). Each file gets its own track.
 3. Press **Space** to play. Click the ruler to place the playhead.
 4. Click **FX** on a track to add plugins. Click a slot to pick a plugin, **Edit** to open it.
-5. To export: open **Master FX**, put **Edison** in the last slot, press **Record** in Edison, then **Play**. Press **Stop** in Edison and choose where to save the WAV.
+5. To export: open **Master FX**, put **Recorder** in the last slot, press **Record** in the Recorder, then **Play**. Press **Stop** in the Recorder and choose where to save the WAV.
 
 ## The main window
 
@@ -41,14 +41,14 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 | **Master FX** | The master inserts and the loudness meter. |
 | Undo / Redo arrows | See [Undo and redo](#undo-and-redo). |
 | **Learn / + Automation** | Creates automation for any control. See [Automation](#automation). |
-| **Listen** knob | Your monitoring volume only. It never changes what Edison records. |
+| **Listen** knob | Your monitoring volume only. It never changes what the Recorder records. |
 | Master meter | Left/right peak meter with peak hold and the peak value in dB. Click it to reset the hold. |
 | **Audio...** | Choose the input and output device, sample rate and buffer size. |
 | **Rescan plugins** | Scans the VST3 folder again. |
 
 The status bar at the bottom shows what the DAW is doing (plugin scan progress, what Learn caught, why something didn't happen).
 
-There is deliberately **no master fader**. The master output is exactly what your master inserts produce, so Edison and the loudness meter always see the signal you will export. Use **Listen** to change how loud you hear it.
+There is deliberately **no master fader**. The master output is exactly what your master inserts produce, so the Recorder and the loudness meter always see the signal you will export. Use **Listen** to change how loud you hear it.
 
 ### Track headers
 
@@ -71,7 +71,7 @@ Click a header to select the track. Ctrl-click adds tracks to the selection, Shi
 
 | Tool | How it works |
 |---|---|
-| **Move (V)** | Click a clip to select it, drag to move. Every selected clip moves together, keeping the gaps between them. Drag up or down to move clips to another track (Pro Tools style); they then play through that track's plugins and routing. Clips can't be dropped on Group tracks. Ctrl-click adds or removes a clip from the selection. Dragging on empty space draws a selection box. |
+| **Move (V)** | Click a clip to select it, drag to move. Every selected clip moves together, keeping the gaps between them. Drag up or down to move clips to another track; they then play through that track's plugins and routing. Clips can't be dropped on Group tracks. Ctrl-click adds or removes a clip from the selection. Dragging on empty space draws a selection box. |
 | **Cut (C)** | Click a clip to split it at that point. |
 | **Points (P)** | Click on a track or automation lane to add a point, drag a point to move it, right-click a point to delete it. |
 | **Draw (D)** | Hold the mouse and draw an automation curve freehand. Extra points are cleaned up when you let go. |
@@ -130,6 +130,17 @@ Group tracks can send and bus only to groups further down the track list, so fee
 
 Automation plays while the transport is running. When stopped, you can move the control freely. Open stock plugin windows show their knobs moving with the automation.
 
+## Latency compensation
+
+Some plugins delay the sound: the Denoiser (about 21 ms), the Limiter (its lookahead), and many VST3s such as pitch correctors. ZeroSave DAW compensates automatically:
+
+- Every plugin reports its delay, including VST3 plugins running in their own processes.
+- Every path to the master (tracks, sends, buses, chains of buses, master inserts) is delayed so all of them line up with the slowest one. Example: three tracks whose plugins add 100 ms, 200 ms and 0 ms get 100 ms, nothing and 200 ms added, so all three arrive together. Wet / Dry inside a slot is aligned too, so blending a delayed plugin never sounds like a flanger.
+- A plugin with **Wet / Dry at 0** is bypassed: it is not run at all and adds no latency.
+- Under the inserts in each **FX** window, **Channel latency** shows how much delay that channel's plugins add. Click it to see each plugin's latency.
+- The toolbar shows the total delay (for example **PDC 100.0 ms**). The playhead and the metronome follow what you actually hear.
+- **Recording is compensated too.** Because everything you hear is late by that amount (plus your audio interface's own latency), you perform late against the timeline. When you stop, the take is moved back by exactly that amount, so it lands on the beat you played to.
+
 ## Undo and redo
 
 The arrow buttons in the toolbar, **Ctrl+Z** and **Ctrl+Y** (or **Ctrl+Shift+Z**) undo and redo:
@@ -148,12 +159,12 @@ All stock plugins open in their own windows. Every plugin has **In gain**, **Out
 
 | Plugin | What it does |
 |---|---|
-| **Pro EQ** | Graphical parametric EQ in the style of FabFilter Pro-Q. Up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it), band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
-| **Compressor** | Clean compressor with a Pro-C style display: scrolling input/output levels, a separate gain reduction strip under them, a draggable threshold line and a transfer curve with the current level. Threshold, Ratio, Attack, Release, Knee, Makeup. Defaults: Threshold -18 dB, Ratio 4:1, Attack 2.5 ms, Release 10 ms, Knee 6 dB, Makeup 0 dB. |
-| **Limiter** | Lookahead brickwall limiter with a Pro-L style display: input and output history, a separate gain reduction strip, a draggable output level line, and In / Out / GR meters with peak hold (double-click the graph to reset them). Gain, Output level (ceiling), Lookahead, Release. |
-| **Gate / Expander** | Gate and expander in one, with a Pro-G style display and a separate gain reduction strip. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
-| **De-esser** | Soft split-band de-esser in the style of Waves DeEsser. Everything above the chosen frequency becomes a dynamic band that is turned down only when sibilance hits. Modes: **Split band**, **Wide** (turns the whole signal down), **Listen** (hear the sidechain band). Drag the frequency on the graph, drag the threshold on the level meter. |
-| **Denoiser** | Real-time spectral noise reduction in the style of Bertom Denoiser Pro, with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The teal bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Hysteresis** (once a band has opened for the voice, its close threshold drops lower the more you turn it up, so word endings stay open longer; 0% = off), **Ratio** (one for all bands, expander style: 1:1 = no reduction, 2:1 = normal, higher = harder, towards a gate; the reduction never goes past Range), **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **St.link**. The six bands always cover the whole spectrum (20 Hz to 20 kHz). Defaults: Bias +1 dB, Range -48 dB, Ratio 3.5:1, Hysteresis 100%, Voice protect 100%, Attack 0.1 ms, Release 2 ms, St.link 0%. Adds about 21 ms of latency. |
+| **Pro EQ** | Graphical parametric EQ with up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it), band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
+| **Compressor** | Clean compressor with a scrolling display: input/output levels, a separate gain reduction strip under them, a draggable threshold line and a transfer curve with the current level. Threshold, Ratio, Attack, Release, Knee, Makeup. Defaults: Threshold -18 dB, Ratio 4:1, Attack 2.5 ms, Release 10 ms, Knee 6 dB, Makeup 0 dB. |
+| **Limiter** | Lookahead brickwall limiter. The display shows input and output history, a separate gain reduction strip, a draggable output level line, and In / Out / GR meters with peak hold (double-click the graph to reset them). Gain, Output level (ceiling), Lookahead, Release. |
+| **Gate / Expander** | Gate and expander in one, with a scrolling level display, a draggable threshold, a separate gain reduction strip and a transfer curve. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
+| **De-esser** | Soft split-band de-esser. Everything above the chosen frequency becomes a dynamic band that is turned down only when sibilance hits. Modes: **Split band**, **Wide** (turns the whole signal down), **Listen** (hear the sidechain band). Drag the frequency on the graph, drag the threshold on the level meter. |
+| **Denoiser** | Real-time spectral noise reduction with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The teal bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Hysteresis** (once a band has opened for the voice, its close threshold drops lower the more you turn it up, so word endings stay open longer; 0% = off), **Ratio** (one for all bands, expander style: 1:1 = no reduction, 2:1 = normal, higher = harder, towards a gate; the reduction never goes past Range), **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **St.link**. The six bands always cover the whole spectrum (20 Hz to 20 kHz). Defaults: Bias +1 dB, Range -48 dB, Ratio 3.5:1, Hysteresis 100%, Voice protect 100%, Attack 0.1 ms, Release 2 ms, St.link 0%. Adds about 21 ms of latency. |
 | **Channel EQ** | Four-band channel-strip EQ: **HP** (16-350 Hz) and **LP** (1-20 kHz) filters with a **Filters** on/off button, **LF** shelf (30-450 Hz, **Bell** button turns it into a bell), **LMF** bell (0.2-2.5 kHz) and **HMF** bell (0.6-7 kHz) with Q, **HF** shelf (1.5-16 kHz, **Bell** button), In / Out gain and an **IN** button. While you hold a band's frequency knob, that band is soloed so you hear exactly what you are picking. |
 | **Low / High Cut** | Two knobs: **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz), both 24 dB/oct. At the ends of their ranges (20 Hz and 20 kHz) the filters are off. |
 | **Space** | Reverb and delay in one. **Reverb** and **Delay** amount knobs, **Dry** level, **Time** (reverb decay in seconds, drag the box), **Rate** (delay synced to the BPM, 1/1 to 1/16 including dotted and triplet) with **Ping-pong**, **VRB DUCK** and **DLY DUCK** (turn the reverb or delay down while the dry signal plays, so the vocal stays clear), and a **tone slider** under it (left darker, right brighter) for both effects. In / Duck / Out meters for each effect, In / Out gain. |
@@ -163,33 +174,33 @@ All stock plugins open in their own windows. Every plugin has **In gain**, **Out
 | **Delay** | Stereo delay with Feedback, Tone, Mix, **Ping-pong** and **Sync to BPM** (1/1 to 1/16, dotted and triplet values; 1/8 by default). Choose **Off** to set the time in milliseconds. |
 | **Chorus / Flanger** | Modulated delay from chorus to flanger: Rate, Depth, Delay, Feedback, Mix. |
 | **Stereo Widener** | Mid/side width control. |
-| **Edison** | The recorder used to export. See below. |
+| **Recorder** | Records whatever reaches its slot to a WAV file. This is how you export. See below. |
 
-## Exporting with Edison
+## Exporting with the Recorder
 
-There is no "Export" or "Bounce" dialog. Exporting is done by **Edison**, a recorder plugin that records whatever reaches its slot:
+There is no "Export" or "Bounce" dialog. Exporting is done by the **Recorder**, a plugin that records whatever reaches its slot:
 
-1. Open **Master FX** and put **Edison** in the last slot.
-2. Press **Record** in Edison, then **Play** the part of the song you want.
-3. Press **Stop** in Edison.
-4. Edison trims the silence at the start and end (below -60 dBFS, keeping 2 ms before the first sound and 50 ms after the last one so reverb tails are not cut), then asks where to save the 24-bit WAV. Cancel discards the take.
+1. Open **Master FX** and put **Recorder** in the last slot.
+2. Press **Record** in the Recorder, then **Play** the part of the song you want.
+3. Press **Stop** in the Recorder.
+4. The Recorder trims the silence at the start and end (below -60 dBFS, keeping 2 ms before the first sound and 50 ms after the last one so reverb tails are not cut), then asks where to save the 24-bit WAV. Cancel discards the take.
 
 The take is written to a temporary file while recording and deleted as soon as you stop. The WAV you save is the only file ZeroSave DAW leaves behind. The metronome and the **Listen** knob never affect it.
 
-Edison can also sit on a single track or a group to record just that part of the mix.
+The Recorder can also sit on a single track or a group to record just that part of the mix.
 
 ## VST3 plugins
 
 - At every start, the DAW scans the standard VST3 folder (`C:\Program Files\Common Files\VST3`). The scan runs in a separate process: found plugins appear in the browser while it runs, and a plugin that crashes the scan is skipped instead of taking the DAW down. **Rescan plugins** scans again.
-- Click an insert slot to open the plugin browser. Type to search by name, vendor or category; several words narrow the search (for example `uad comp`). Stock plugins are listed first, in orange. Enter or double-click inserts the plugin, **Remove plugin** empties the slot.
+- Click an insert slot to open the plugin browser. Type to search by name, vendor or category; several words narrow the search (for example `comp eq`). Stock plugins are listed first, in orange. The list updates live while the scan is running, so newly found plugins appear without reopening it. Enter or double-click inserts the plugin, **Remove plugin** empties the slot.
 - **Edit** opens the plugin's own window, detached from the main window. Closing it only hides it; the plugin keeps running.
 - Each VST3 plugin runs in its own `ZeroSave DAW` process, so you will see several of them in Task Manager. That is expected.
 - A slot shows `[loading...]` while the plugin starts, `[failed: ...]` if it could not load, and `[crashed - bypassed]` if it crashed. The audio keeps going without it.
 
 Notes:
 
-- **Waves is not supported.** `WaveShell` files are skipped during the scan, so Waves plugins never appear in the browser. WaveShell behaves badly in many third-party hosts, and skipping it keeps scanning fast and stable.
-- UAD-2 plugins need a connected Apollo or UAD DSP device. UADx (native) plugins work without hardware.
+- Plugins packaged in a `WaveShell` container are skipped during the scan and never appear in the browser. That container loader is unreliable in third-party hosts, and skipping it keeps scanning fast and stable.
+- Plugins that run on external DSP hardware need that hardware connected; native versions work without it.
 - Only VST3 is supported. VST2 and CLAP are not.
 
 ## Keyboard and mouse shortcuts
@@ -220,14 +231,14 @@ Notes:
 
 ## Known limitations
 
-- **No plugin delay compensation.** Plugins with latency (the Denoiser, about 21 ms; the Limiter, its lookahead; some VST3s) shift their track slightly against the others.
+- Input monitoring through a track also goes through the compensation delay, so heavy-latency plugins on the session make live monitoring late. Bypass them while recording if that bothers you.
 - **Master inserts can't be automated yet.** Put the plugin on a Group track and bus your tracks into it.
 - Imported and recorded audio is held in memory, so very long sessions use a lot of RAM.
 - Changing the sample rate after importing audio makes existing clips play at the wrong speed. Set the sample rate first.
 - Overlapping clips on a track all play at once; there is no take / comp lane switching yet.
 - Undo restores VST3 parameter values, but not a full preset change inside a plugin.
 - The VST3 plugin list is not saved (by design), so plugins are rescanned at every start.
-- Not built yet: clip fades and crossfades, an Auto-Tune style pitch corrector, a Melodyne style note editor, a multiband compressor, and an external sidechain input for the compressor.
+- Not built yet: clip fades and crossfades, a real-time pitch corrector, a graphical note / pitch editor, a multiband compressor, and an external sidechain input for the compressor.
 
 ## Building from source
 
@@ -260,4 +271,3 @@ Source files:
 
 This project uses JUCE under the GPLv3, so ZeroSave DAW is distributed under the GNU General Public License v3.
 
-Waves, UAD, FabFilter, Pro-Q, Pro-C, Pro-L, Pro-G, Bertom, Denoiser Pro, Soundtoys, Decapitator, FL Studio, Edison and Pro Tools are trademarks of their respective owners. ZeroSave DAW is not affiliated with or endorsed by any of them; the names are used only to describe the style of the built-in tools.
