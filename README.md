@@ -2,163 +2,254 @@
 
 A portable, single-window DAW for Windows that never saves a project.
 
-ZeroSave DAW is one `.exe`. There is no installer, no project file and no settings left behind. You open it, record, edit and mix, and the only thing that survives when you close it is the audio you render with **Edison**. Everything else (tracks, edits, automation, plugin settings) is gone the moment the window closes. It is built for quick sessions where you want to get an idea down and walk away with a WAV, not a folder of project files.
+ZeroSave DAW is one `.exe`. There is no installer, no project file and no settings left behind. You open it, record, edit and mix, and the only thing that survives when you close it is the audio you render with **Edison**. Tracks, edits, automation and plugin settings are gone the moment the window closes. It is built for quick sessions where you want to get an idea down and walk away with a WAV, not a folder of project files.
 
 ## Highlights
 
 - **Zero persistence.** No project files, no registry entries, no config files. Close the window and the session is gone.
-- **Portable.** A single `ZeroSaveDAW.exe`, runs from any folder or USB stick.
-- **One window.** A Pro Tools style playlist: tracks, groups, inserts, sends and buses all live in the playlist. There is no separate mixer window.
+- **Portable.** A single `ZeroSaveDAW.exe` that runs from any folder or USB stick and depends only on Windows system libraries.
+- **One window.** A Pro Tools style playlist: tracks, groups, automation, inserts, sends and buses are all reached from the playlist. There is no separate mixer window.
 - **Crash-proof VST3 hosting.** Every VST3 plugin runs in its own process. If a plugin crashes, only that plugin dies: its slot is bypassed and the DAW keeps playing.
-- **UAD support.** UAD VST3 plugins load like any other VST3. Waves (WaveShell) is skipped on purpose, see below.
-- **Shared audio.** Uses Windows Audio (WASAPI shared mode), so you can still hear your browser, player and other apps while the DAW is running.
-- **Built-in stock plugins** with visual editors, inspired by the tools engineers already know.
+- **Shared audio.** Uses Windows Audio (WASAPI shared mode), so your browser, player and other apps keep playing while the DAW is open.
+- **12 built-in plugins** with visual editors: EQ, compressor, limiter, gate, de-esser, denoiser, saturator, reverb, delay, chorus/flanger, stereo widener and the Edison recorder.
 
-## Playlist and editing
+## Quick start
 
-- Tracks and Group tracks in one playlist, with a bar/beat grid that follows the session tempo.
-- Drag and drop audio files (WAV, AIFF, FLAC, MP3, OGG) or use **Import**.
-- **Stacked sub-rows:** clips that overlap on the same track (for example two takes recorded over the same bars) are shown under each other instead of on top of each other. The track grows taller automatically and both clips still play.
-- **Move (V):** drag clips. Dragging one selected clip moves every selected clip together.
-- **Cut (C):** split a clip at the click point.
-- **Select (S):** drag a box to select many clips at once across several tracks. Ctrl adds to the selection.
-- **Ctrl+C / Ctrl+V** copy and paste clips. Paste lands at the **mouse cursor**, not the playhead, on the track under the cursor (grid snap applies, Alt to disable).
-- **Ctrl+B** duplicates the selected clips right after the selection, back to back. Press it again to keep chaining copies.
-- **Delete / Backspace** removes the selected clips (or the selected tracks if no clip is selected). **Ctrl+A** selects all clips.
-- Hold **Alt** to disable grid snap (snap is 1/16 note).
+1. Run `ZeroSaveDAW.exe`. It opens with **Track 1** and **Group 1**, using your default Windows playback and recording devices.
+2. Drag audio files into the window (or use **Import**). Each file gets its own track.
+3. Press **Space** to play. Click the ruler to place the playhead.
+4. Click **FX** on a track to add plugins. Click a slot to pick a plugin, **Edit** to open it.
+5. To export: open **Master FX**, put **Edison** in the last slot, press **Record** in Edison, then **Play**. Press **Stop** in Edison and choose where to save the WAV.
+
+## The main window
+
+### Toolbar
+
+| Control | What it does |
+|---|---|
+| **Play / Pause** | Starts and pauses playback (also **Space**). Playback keeps going through silence until you stop it. |
+| **Stop** | One click: stop and return to where you last placed the playhead. Double-click: jump to the loop start, or to the start of the song if there is no loop. |
+| **Rec** | Records the audio input. See [Recording](#recording). |
+| Time display | Bar.beat and minutes:seconds of the playhead. |
+| **Move (V), Cut (C), Points (P), Draw (D), Select (S)** | Playlist tools. See [Editing](#editing). |
+| **+ / -** | Zoom out and in (also **Ctrl + mouse wheel**). |
+| **BPM** | Session tempo, 20 to 300. Drag up/down for 1 BPM steps, Ctrl / Shift / right-drag for 0.01 steps, mouse wheel for 1 BPM (Ctrl: 0.1), double-click to type. |
+| **Tap** | Tap tempo: click it in time with the music. |
+| **Metronome** + knob | Click on every beat, accented on the first beat of the bar, with its own volume. It is heard on the speakers only and is never recorded. |
+| **+ Track / + Group** | Adds an audio track or a group track. |
+| **Import** | Opens audio files (WAV, AIFF, FLAC, MP3, OGG). |
+| **Master FX** | The master inserts and the loudness meter. |
+| Undo / Redo arrows | See [Undo and redo](#undo-and-redo). |
+| **Learn / + Automation** | Creates automation for any control. See [Automation](#automation). |
+| **Listen** knob | Your monitoring volume only. It never changes what Edison records. |
+| Master meter | Left/right peak meter with peak hold and the peak value in dB. Click it to reset the hold. |
+| **Audio...** | Choose the input and output device, sample rate and buffer size. |
+| **Rescan plugins** | Scans the VST3 folder again. |
+
+The status bar at the bottom shows what the DAW is doing (plugin scan progress, what Learn caught, why something didn't happen).
+
+There is deliberately **no master fader**. The master output is exactly what your master inserts produce, so Edison and the loudness meter always see the signal you will export. Use **Listen** to change how loud you hear it.
+
+### Track headers
+
+Each track header has:
+
+- **Name** (click to rename).
+- **M** mute and **S** solo. Solo silences the other audio tracks but never the groups, so soloed tracks are still heard through their groups.
+- **●** input monitor and record arm (red when on).
+- **FX** opens the track's inserts, sends and buses.
+- **Track / Group** switch.
+- **Trim** removes silence and DC offset from the track's clips (see below).
+- **Delete** removes the track.
+- Volume fader (double-click resets) and a level meter.
+
+Click a header to select the track. Ctrl-click adds tracks to the selection, Shift-click selects a range.
+
+**Group tracks** have no clips of their own. They receive audio from other tracks through sends and buses, process it with their own inserts, and pass it on.
+
+## Editing
+
+| Tool | How it works |
+|---|---|
+| **Move (V)** | Click a clip to select it, drag to move. Every selected clip moves together, keeping the gaps between them. Ctrl-click adds or removes a clip from the selection. Dragging on empty space draws a selection box. |
+| **Cut (C)** | Click a clip to split it at that point. |
+| **Points (P)** | Click on a track or automation lane to add a point, drag a point to move it, right-click a point to delete it. |
+| **Draw (D)** | Hold the mouse and draw an automation curve freehand. Extra points are cleaned up when you let go. |
+| **Select (S)** | Drag a box to select every clip it touches, across as many tracks as you like. Ctrl keeps the clips already selected. |
+
+- The grid follows the BPM: bars and beats on the ruler, snapping to 1/16 notes. Hold **Alt** to place things freely.
+- **Ctrl+C** copies the selected clips. **Ctrl+V** pastes them at the **mouse cursor** (not at the playhead), starting on the track under the cursor. If the mouse is not over the playlist, they are pasted at the playhead.
+- **Ctrl+B** duplicates the selection right after itself, back to back. Press it again to keep chaining copies.
+- **Delete / Backspace** removes the selected clips, or the selected tracks if no clip is selected. **Ctrl+A** selects all clips.
 - **Loop:** right-drag on the ruler to set a loop region, right-click the ruler to clear it.
-- **Trim** (per track): removes silence at the start and end of clips and removes DC offset, so the audio starts right on the clip start.
-- Waveforms, clip selection and multi-track selection with Ctrl / Shift on track headers.
+- **Overlapping clips** on the same track (for example two takes over the same bars) are stacked under each other in sub-rows instead of on top of each other. The track grows taller automatically. Every clip still plays; the sub-rows only change how they are shown.
+- **Trim** (track header): removes silence below -50 dBFS at the start and end of the selected clips on that track (or all its clips if none are selected) and removes DC offset. The clip stays where it is on the timeline and the sound now starts right at the clip start. Very short fades prevent clicks.
+- **Zoom:** Ctrl + mouse wheel zooms around the mouse. The mouse wheel alone scrolls.
 
-## Transport, tempo and recording
+## Recording
 
-- **Play / Pause** (Space).
-- **Stop:** one click returns the playhead to where you last placed it. Double-click jumps to the loop start, or to the start of the song if there is no loop. **Home** goes to the very start.
-- **BPM box** in FL Studio style: drag for 1 BPM steps, Ctrl / Shift / right-drag for 0.01 steps, mouse wheel, or double-click to type. **Tap** for tap tempo.
-- **Metronome** with its own volume. It plays on the speakers only and is never recorded by Edison.
-- **One-click recording:** press the red record/monitor button (●) on a track, then **Rec**. Input monitoring is per track.
-- No master fader on purpose: the master output is exactly what your master inserts produce, so Edison and the loudness meter always see the same signal. Use the **Listen** knob to change how loud you monitor; it never affects the render.
-- Stereo peak meter on the master and a level meter on every track.
+1. Choose your input in **Audio...** if the default device is not the one you want.
+2. Press the **●** button on the track(s) you want to record on. You hear the input through the track, with its plugins.
+3. Press **Rec**. Playback starts from the playhead and recording begins.
+4. Press **Rec** again or **Stop** to finish. The take appears as a clip on every armed track.
+
+If no track is armed, **Rec** records onto the selected track and arms it. While recording, the take is written to a temporary file that is deleted as soon as the clip is loaded.
 
 ## Mixing and routing
 
-Every track has an **FX** window with:
+Click **FX** on a track to open its window. From top to bottom:
 
-1. **10 insert slots.** Each slot has its own Wet/Dry control, and every plugin gets In gain and Out gain. Scroll the mouse wheel over a slot to move its plugin up or down the chain.
-2. **Sends** (post-fader) to Group tracks. Starts with one, add more with **+ Send**.
-3. **Buses.** Route the whole track output into one or more Group tracks for shared processing. Empty means the track goes straight to Master. Add more with **+ Bus**.
+1. **10 insert slots.** Click a slot to choose a plugin, **Edit** to open it, and use the slider on the right for that slot's Wet / Dry. Scroll the mouse wheel over a slot to move its plugin up or down the chain (the mouse follows the plugin). Every plugin also has **In gain** and **Out gain**.
+2. **Sends** (post-fader) to Group tracks, each with its own level. Starts with one, add more with **+ Send**.
+3. **Buses** send the whole track output into a Group track for shared processing. An empty bus means the track goes straight to Master. Add more buses with **+ Bus** to feed several groups in parallel.
 
-The **Master FX** window also has a **loudness meter** (EBU R128 / ITU-R BS.1770) under the insert slots, measured on the master output: long-term (integrated, gated) LUFS, short-term (3 s) LUFS, momentary LUFS, and loudness range (LRA) in LU, with a -14 LUFS reference mark and a **Reset** button. It keeps measuring even when the window is closed.
+Group tracks can send and bus only to groups further down the track list, so feedback loops are impossible.
 
-Groups can send and bus to groups further down the list, so feedback loops are impossible. The Master has its own 10 insert slots (**Master FX**).
+### Master FX and loudness
 
-Each track header has Mute, Solo, input monitor / record arm, FX, Track/Group switch, Trim, Delete and a volume fader.
+**Master FX** has 10 insert slots and, under them, a **loudness meter** (EBU R128 / ITU-R BS.1770) measured on the master output:
+
+- **Long-term** (integrated, gated) loudness in LUFS.
+- **Short-term** (3 s) loudness in LUFS, also shown as a bar from -40 to 0 LUFS with a -14 LUFS reference mark.
+- **Momentary** (0.4 s) loudness.
+- **Dynamic range** (LRA) in LU.
+- **Reset** starts a new measurement. The meter keeps measuring even when the window is closed.
 
 ## Automation
 
-- Draw volume automation directly on any track with **Points (P)** or **Draw (D)**.
-- Automate **any control**: stock plugin knobs, insert Wet/Dry, In gain, Out gain, and parameters inside VST3 plugins (including UAD).
-  1. Press **Learn**.
-  2. Move the control you want to automate.
-  3. Press **+ Automation**. A dedicated automation track appears under the track. Edit it with Points or Draw.
+**Volume automation** is drawn directly on each track with **Points** or **Draw**.
 
-Automation plays back while the transport is running. When stopped, you can move the control freely.
+**Any other control** can be automated: stock plugin knobs, insert Wet / Dry, In gain, Out gain, and parameters inside VST3 plugins.
+
+1. Press **Learn** (it turns red).
+2. Move the control you want to automate. The status bar shows what was caught.
+3. Press **+ Automation**. An automation lane appears under the track, showing the control's name and current value.
+4. Edit the lane with **Points** or **Draw**. Click **x** on the lane header to delete it.
+
+Automation plays while the transport is running. When stopped, you can move the control freely. Open stock plugin windows show their knobs moving with the automation.
 
 ## Undo and redo
 
-Undo (Ctrl+Z) and Redo (Ctrl+Y) cover clip edits, cuts, moves, deletes, tracks, routing, automation, every stock plugin control, and parameter changes made inside VST3 plugin windows. One knob gesture, from press to release, is one undo step.
+The arrow buttons in the toolbar, **Ctrl+Z** and **Ctrl+Y** (or **Ctrl+Shift+Z**) undo and redo:
+
+- clip edits: moves, cuts, pastes, duplicates, deletes, trims, imports and recordings;
+- tracks, track type, mute, solo, volume, sends and buses;
+- automation points, drawn curves and automation lanes;
+- adding, removing and reordering plugins, every stock plugin control, In / Out gain and Wet / Dry;
+- parameter changes made inside VST3 plugin windows.
+
+One knob gesture, from press to release, is one undo step. Controls that are being moved by automation during playback do not fill the history.
 
 ## Stock plugins
 
+All stock plugins open in their own windows. Every plugin has **In gain**, **Out gain** and **Wet / Dry**. Knobs: drag up/down, double-click resets.
+
 | Plugin | What it does |
 |---|---|
-| **Pro EQ** | Graphical parametric EQ in the style of FabFilter Pro-Q. Up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, dynamic EQ (bands move with the signal), band solo, bypass, pre/post spectrum analyzer. Double-click to add a band, drag to move it, wheel for Q. |
-| **Compressor** | Clean compressor with a Pro-C style scrolling level display, a separate gain reduction strip, draggable threshold and a transfer curve. Threshold, Ratio (4:1 by default), Attack, Release, Knee, Makeup. |
-| **Limiter** | Lookahead brickwall limiter with a Pro-L style display: input, output, gain reduction history and In/Out/GR meters with peak hold. Gain, Output level (ceiling), Lookahead, Release. |
-| **Gate / Expander** | Gate and expander in one, with a Pro-G style display. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
-| **De-esser** | Soft split-band de-esser inspired by Waves DeEsser. Everything above the chosen frequency is a dynamic band that gets turned down only when sibilance hits. Modes: Split band, Wide, Listen. Sidechain filter display, level and attenuation meters. |
-| **Denoiser** | Real-time spectral noise reduction in the style of Bertom Denoiser Pro. No AI or neural networks: it learns the noise floor automatically and removes it per frequency. 6 bands with Bias (how hard to reduce) and Range (maximum reduction) faders, Low/High freq, low cut, high cut, AUTO (keep learning) / SLOW (adapt slowly), stereo link, and live per-band reduction display. Adds about 21 ms of latency. |
-| **Saturator** | Analog-style saturation with Tape, Tube and Fuzz models, Drive, Tone, Mix and Output. |
-| **Reverb** | Algorithmic reverb with Size, Damping, Width, Pre-delay and Mix. |
-| **Delay** | Stereo delay with feedback, tone filter, ping-pong and **Sync to BPM** (1/1 to 1/16, dotted and triplet values). |
-| **Chorus / Flanger** | Modulated delay for chorus through flanger sounds: Rate, Depth, Delay, Feedback, Mix. |
+| **Pro EQ** | Graphical parametric EQ in the style of FabFilter Pro-Q. Up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it), band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
+| **Compressor** | Clean compressor with a Pro-C style display: scrolling input/output levels, a separate gain reduction strip under them, a draggable threshold line and a transfer curve with the current level. Threshold, Ratio (4:1 by default), Attack, Release, Knee, Makeup. |
+| **Limiter** | Lookahead brickwall limiter with a Pro-L style display: input and output history, a separate gain reduction strip, a draggable output level line, and In / Out / GR meters with peak hold (double-click the graph to reset them). Gain, Output level (ceiling), Lookahead, Release. |
+| **Gate / Expander** | Gate and expander in one, with a Pro-G style display and a separate gain reduction strip. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
+| **De-esser** | Soft split-band de-esser in the style of Waves DeEsser. Everything above the chosen frequency becomes a dynamic band that is turned down only when sibilance hits. Modes: **Split band**, **Wide** (turns the whole signal down), **Listen** (hear the sidechain band). Drag the frequency on the graph, drag the threshold on the level meter. |
+| **Denoiser** | Real-time spectral noise reduction in the style of Bertom Denoiser Pro, with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The teal bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **Low freq** / **High freq** (where the six bands sit), **St.link**. Defaults: Bias 0 dB, Range -48 dB, Voice protect 100%, Attack 4 ms, Release 15 ms, 20 Hz to 20 kHz. Adds about 21 ms of latency. |
+| **Saturator** | Analog-style saturation with Tape, Tube and Fuzz models: Drive, Tone, Mix, Output. |
+| **Reverb** | Algorithmic reverb: Size, Damping, Width, Pre-delay, Mix. |
+| **Delay** | Stereo delay with Feedback, Tone, Mix, **Ping-pong** and **Sync to BPM** (1/1 to 1/16, dotted and triplet values; 1/8 by default). Choose **Off** to set the time in milliseconds. |
+| **Chorus / Flanger** | Modulated delay from chorus to flanger: Rate, Depth, Delay, Feedback, Mix. |
 | **Stereo Widener** | Mid/side width control. |
-| **Edison** | The only way to export. Put it on an insert (usually the last Master slot), press Record and Play. When you stop, it trims the silence at the start and end and asks where to save the 24-bit WAV. |
+| **Edison** | The recorder used to export. See below. |
 
-## How rendering works
+## Exporting with Edison
 
-There is no "Export" or "Bounce" dialog. Rendering is done by **Edison**, a recorder plugin:
+There is no "Export" or "Bounce" dialog. Exporting is done by **Edison**, a recorder plugin that records whatever reaches its slot:
 
 1. Open **Master FX** and put **Edison** in the last slot.
-2. Press **Record**, then **Play** the part of the song you want.
+2. Press **Record** in Edison, then **Play** the part of the song you want.
 3. Press **Stop** in Edison.
-4. Edison trims the silence at the start and end (below -60 dBFS), then asks where to save the WAV. Cancel to discard the take.
+4. Edison trims the silence at the start and end (below -60 dBFS, keeping 2 ms before the first sound and 50 ms after the last one so reverb tails are not cut), then asks where to save the 24-bit WAV. Cancel discards the take.
 
-While recording, the take goes to a temporary file that is deleted as soon as you stop.
+The take is written to a temporary file while recording and deleted as soon as you stop. The WAV you save is the only file ZeroSave DAW leaves behind. The metronome and the **Listen** knob never affect it.
 
-The WAV is the only file ZeroSave DAW ever writes for you.
+Edison can also sit on a single track or a group to record just that part of the mix.
 
 ## VST3 plugins
 
-- Plugins are scanned from the standard VST3 folder (`C:\Program Files\Common Files\VST3`) every time the DAW starts. The scan runs in a separate process, so a plugin that crashes during scanning is skipped instead of taking the DAW down. Use **Rescan plugins** to scan again.
-- Click an insert slot to open the plugin browser. Type to search by name, vendor or category (for example `waves comp`). Stock plugins are listed first.
-- **Edit** opens the plugin's own window, detached from the main window.
-- Each plugin runs in its own `ZeroSave DAW` process, so you will see several of them in Task Manager. That is expected.
-- If a plugin crashes, its slot shows `[crashed - bypassed]` and the audio keeps going without it.
+- At every start, the DAW scans the standard VST3 folder (`C:\Program Files\Common Files\VST3`). The scan runs in a separate process: found plugins appear in the browser while it runs, and a plugin that crashes the scan is skipped instead of taking the DAW down. **Rescan plugins** scans again.
+- Click an insert slot to open the plugin browser. Type to search by name, vendor or category; several words narrow the search (for example `uad comp`). Stock plugins are listed first, in orange. Enter or double-click inserts the plugin, **Remove plugin** empties the slot.
+- **Edit** opens the plugin's own window, detached from the main window. Closing it only hides it; the plugin keeps running.
+- Each VST3 plugin runs in its own `ZeroSave DAW` process, so you will see several of them in Task Manager. That is expected.
+- A slot shows `[loading...]` while the plugin starts, `[failed: ...]` if it could not load, and `[crashed - bypassed]` if it crashed. The audio keeps going without it.
 
 Notes:
 
-- **Waves is not supported.** Any `WaveShell` file is skipped during the scan, so Waves plugins never appear in the browser. WaveShell behaves badly in many third-party hosts, and skipping it keeps scanning fast and stable.
+- **Waves is not supported.** `WaveShell` files are skipped during the scan, so Waves plugins never appear in the browser. WaveShell behaves badly in many third-party hosts, and skipping it keeps scanning fast and stable.
 - UAD-2 plugins need a connected Apollo or UAD DSP device. UADx (native) plugins work without hardware.
-- VST2 and CLAP are not supported. Only VST3.
+- Only VST3 is supported. VST2 and CLAP are not.
 
-## Keyboard shortcuts
+## Keyboard and mouse shortcuts
 
 | Key | Action |
 |---|---|
 | Space | Play / Pause |
-| Home | Go to start |
+| Home | Go to the start |
 | V / C / P / D / S | Move / Cut / Points / Draw / Select tool |
-| Alt (while dragging) | Disable grid snap |
-| Ctrl + mouse wheel | Zoom the playlist in / out around the mouse |
-| Mouse wheel over an insert slot | Move that plugin up / down the chain (FL Studio style) |
-| Delete, Backspace | Delete selected clips (or tracks) |
+| Alt (while placing or dragging) | Disable grid snap |
+| Right-drag on the ruler | Set a loop region (right-click clears it) |
+| Ctrl + mouse wheel | Zoom the playlist around the mouse |
+| Mouse wheel over an insert slot | Move that plugin up or down the chain |
+| Delete, Backspace | Delete the selected clips (or tracks) |
 | Ctrl+A | Select all clips |
-| Ctrl+C | Copy selected clips |
-| Ctrl+V | Paste at the mouse cursor (on the track under the cursor) |
-| Ctrl+B | Duplicate the selection right after itself, back to back (FL Studio style) |
+| Ctrl+C | Copy the selected clips |
+| Ctrl+V | Paste at the mouse cursor |
+| Ctrl+B | Duplicate the selection right after itself |
 | Ctrl+Z | Undo |
 | Ctrl+Y or Ctrl+Shift+Z | Redo |
+| Double-click a knob or fader | Reset it |
+| Double-click Stop | Jump to the loop start or the song start |
 
 ## Requirements
 
 - Windows 10 or 11, 64-bit.
-- Any audio device that works with Windows Audio. Use **Audio...** to pick the input, output, sample rate and buffer size.
+- Any audio device that works with Windows Audio.
 
 ## Known limitations
 
-- Imported audio is held in memory, so very long sessions use a lot of RAM.
+- **No plugin delay compensation.** Plugins with latency (the Denoiser, about 21 ms; the Limiter, its lookahead; some VST3s) shift their track slightly against the others.
+- **Master inserts can't be automated yet.** Put the plugin on a Group track and bus your tracks into it.
+- Imported and recorded audio is held in memory, so very long sessions use a lot of RAM.
 - Changing the sample rate after importing audio makes existing clips play at the wrong speed. Set the sample rate first.
-- Inserts on the Master can't be automated yet. Put the plugin on a Group track and bus your tracks into it.
+- Overlapping clips on a track all play at once; there is no take / comp lane switching yet.
 - Undo restores VST3 parameter values, but not a full preset change inside a plugin.
 - The VST3 plugin list is not saved (by design), so plugins are rescanned at every start.
+- Not built yet: clip fades and crossfades, an Auto-Tune style pitch corrector, a Melodyne style note editor, a multiband compressor, and an external sidechain input for the compressor.
 
 ## Building from source
 
-The project is C++17 and uses [JUCE](https://juce.com) 7.0.12.
+The project is C++17 and uses [JUCE](https://juce.com) 7.0.12. Put JUCE in a `JUCE` folder next to `CMakeLists.txt`.
 
 - **Windows (Visual Studio or MinGW):** configure with CMake and build the `ZeroSaveHost` target.
-- **Cross-compiling from Linux:** use the included `toolchain.cmake` with `x86_64-w64-mingw32-g++-posix`. Linking is static, so the resulting `.exe` depends only on system DLLs.
+- **Cross-compiling from Linux:** use the included `toolchain.cmake` with `x86_64-w64-mingw32-g++-posix`. Linking is static, so the resulting `.exe` depends only on Windows system DLLs.
 
 ```
 cmake -S . -B build -G Ninja -DCMAKE_TOOLCHAIN_FILE=toolchain.cmake -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-JUCE must be placed in a `JUCE` folder next to `CMakeLists.txt`.
+Source files:
+
+| File | Contents |
+|---|---|
+| `App.cpp` | Main window, playlist, track headers, FX window, plugin browser, toolbar |
+| `zs_engine.h` | Audio engine, routing, automation, loudness meter, undo history |
+| `zs_stock.h` | Stock plugin DSP |
+| `zs_plugui.h` | Stock plugin editors |
+| `zs_denoise.h` | Denoiser spectral engine |
+| `zs_remote.h` | Out-of-process VST3 hosting and plugin scanning |
+| `zs_common.h` | Shared types: parameters, filters |
+| `shm.cpp`, `shm.h` | Windows shared memory and events |
 
 ## License
 
 This project uses JUCE under the GPLv3, so ZeroSave DAW is distributed under the GNU General Public License v3.
 
-Waves, UAD, FabFilter, Pro-Q, Pro-C, Pro-L, Pro-G, Soundtoys, Decapitator, FL Studio, Edison and Pro Tools are trademarks of their respective owners. ZeroSave DAW is not affiliated with or endorsed by any of them; the names are used only to describe the style of the built-in tools.
+Waves, UAD, FabFilter, Pro-Q, Pro-C, Pro-L, Pro-G, Bertom, Denoiser Pro, Soundtoys, Decapitator, FL Studio, Edison and Pro Tools are trademarks of their respective owners. ZeroSave DAW is not affiliated with or endorsed by any of them; the names are used only to describe the style of the built-in tools.
