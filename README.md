@@ -73,10 +73,11 @@ Undo (Ctrl+Z) and Redo (Ctrl+Y) cover clip edits, cuts, moves, deletes, tracks, 
 | Plugin | What it does |
 |---|---|
 | **Pro EQ** | Graphical parametric EQ in the style of FabFilter Pro-Q. Up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, dynamic EQ (bands move with the signal), band solo, bypass, pre/post spectrum analyzer. Double-click to add a band, drag to move it, wheel for Q. |
-| **Compressor** | Clean compressor with a Pro-C style scrolling level/gain-reduction display, draggable threshold and a transfer curve. Threshold, Ratio, Attack, Release, Knee, Makeup. |
+| **Compressor** | Clean compressor with a Pro-C style scrolling level display, a separate gain reduction strip, draggable threshold and a transfer curve. Threshold, Ratio (4:1 by default), Attack, Release, Knee, Makeup. |
 | **Limiter** | Lookahead brickwall limiter with a Pro-L style display: input, output, gain reduction history and In/Out/GR meters with peak hold. Gain, Output level (ceiling), Lookahead, Release. |
 | **Gate / Expander** | Gate and expander in one, with a Pro-G style display. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
 | **De-esser** | Soft split-band de-esser inspired by Waves DeEsser. Everything above the chosen frequency is a dynamic band that gets turned down only when sibilance hits. Modes: Split band, Wide, Listen. Sidechain filter display, level and attenuation meters. |
+| **Denoiser** | Real-time spectral noise reduction in the style of Bertom Denoiser Pro. No AI or neural networks: it learns the noise floor automatically and removes it per frequency. 6 bands with Bias (how hard to reduce) and Range (maximum reduction) faders, Low/High freq, low cut, high cut, AUTO (keep learning) / SLOW (adapt slowly), stereo link, and live per-band reduction display. Adds about 21 ms of latency. |
 | **Saturator** | Analog-style saturation with Tape, Tube and Fuzz models, Drive, Tone, Mix and Output. |
 | **Reverb** | Algorithmic reverb with Size, Damping, Width, Pre-delay and Mix. |
 | **Delay** | Stereo delay with feedback, tone filter, ping-pong and **Sync to BPM** (1/1 to 1/16, dotted and triplet values). |
