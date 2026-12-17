@@ -11,7 +11,10 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **One window.** A playlist where tracks, groups, automation, inserts, sends and buses are all reached from the playlist. There is no separate mixer window.
 - **Crash-proof VST3 hosting.** Every VST3 plugin runs in its own process. If a plugin crashes, only that plugin dies: its slot is bypassed and the DAW keeps playing.
 - **Shared audio.** Uses Windows Audio (WASAPI shared mode), so your browser, player and other apps keep playing while the DAW is open.
-- **16 built-in plugins** with visual editors: two EQs, compressor, limiter, gate, de-esser, denoiser, saturator, reverb, delay, a reverb + delay combo, a low / high cut filter, chorus/flanger, a one-knob vocal effects unit, stereo widener and the Recorder recorder.
+- **Automatic latency compensation.** Plugins that delay the sound are lined up across every track, send and bus, and recordings are moved back so they land on the beat you played to.
+- **Automate anything.** Any knob of any plugin, built-in or VST3, with Learn and a dedicated automation lane.
+- **Full undo and redo**, including knob moves inside VST3 plugin windows.
+- **16 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob vocal effects unit, stereo widener and the Recorder.
 
 ## Quick start
 
@@ -95,14 +98,16 @@ Click a header to select the track. Ctrl-click adds tracks to the selection, Shi
 
 If no track is armed, **Rec** records onto the selected track and arms it. While recording, the take is written to a temporary file that is deleted as soon as the clip is loaded.
 
+The take is placed where you played it: it is moved back by the plugin delay compensation and your audio interface's latency. See [Latency compensation](#latency-compensation).
+
 ## Mixing and routing
 
 Click **FX** on a track to open its window. From top to bottom:
 
-1. **10 insert slots.** Click a slot to choose a plugin, **Edit** to open it, and use the slider on the right for that slot's Wet / Dry. Scroll the mouse wheel over a slot to move its plugin up or down the chain (the mouse follows the plugin). Every plugin also has **In gain** and **Out gain**.
+1. **10 insert slots.** Click a slot to choose a plugin, **Edit** to open it, and use the slider on the right for that slot's Wet / Dry. A plugin at **Wet / Dry 0** is bypassed: it is not run and adds no latency. Scroll the mouse wheel over a slot to move its plugin up or down the chain (the mouse follows the plugin). Every plugin also has **In gain** and **Out gain**.
+   Under the slots, **Channel latency** shows how much delay this channel's plugins add; click it to see each plugin's latency.
 2. **Sends** (post-fader) to Group tracks, each with its own level. Starts with one, add more with **+ Send**.
 3. **Bus**: where the whole track output goes. A track feeds exactly one bus (a Group track) or, when empty, the Master. Buses can feed other buses, so you can chain them, for example lead vocal -> vocal bus -> mix bus -> Master. Use sends when you want to feed several effects at once.
-
 4. **Clone track** adds a copy of the track right under it, with all its plugins and their settings, In / Out gain, Wet / Dry, sends, bus, volume and automation, but without any audio. VST3 plugins in the copy load in their own new processes and take over the same parameter values once loaded.
 
 Group tracks can send and bus only to groups further down the track list, so feedback loops are impossible. For a chain like vocal bus -> mix bus, put the mix bus below the vocal bus.
@@ -155,24 +160,24 @@ One knob gesture, from press to release, is one undo step. Controls that are bei
 
 ## Stock plugins
 
-All stock plugins open in their own windows. Every plugin has **In gain**, **Out gain** and **Wet / Dry**. Knobs: drag up/down, double-click resets.
+All stock plugins open in their own windows. Every plugin has **In gain**, **Out gain** and **Wet / Dry** (at 0 the plugin is bypassed). Knobs: drag up/down, double-click resets. Every control can be automated.
 
 | Plugin | What it does |
 |---|---|
 | **Pro EQ** | Graphical parametric EQ with up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it), band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
+| **Channel EQ** | Four-band channel-strip EQ: **HP** (16-350 Hz) and **LP** (1-20 kHz) filters with a **Filters** on/off button, **LF** shelf (30-450 Hz, **Bell** button turns it into a bell), **LMF** bell (0.2-2.5 kHz) and **HMF** bell (0.6-7 kHz) with Q, **HF** shelf (1.5-16 kHz, **Bell** button), In / Out gain and an **IN** button. While you hold a band's frequency knob, that band is soloed so you hear exactly what you are picking. |
+| **Low / High Cut** | Two knobs: **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz), both 24 dB/oct. At the ends of their ranges (20 Hz and 20 kHz) the filters are off. |
 | **Compressor** | Clean compressor with a scrolling display: input/output levels, a separate gain reduction strip under them, a draggable threshold line and a transfer curve with the current level. Threshold, Ratio, Attack, Release, Knee, Makeup. Defaults: Threshold -18 dB, Ratio 4:1, Attack 2.5 ms, Release 10 ms, Knee 6 dB, Makeup 0 dB. |
 | **Limiter** | Lookahead brickwall limiter. The display shows input and output history, a separate gain reduction strip, a draggable output level line, and In / Out / GR meters with peak hold (double-click the graph to reset them). Gain, Output level (ceiling), Lookahead, Release. |
 | **Gate / Expander** | Gate and expander in one, with a scrolling level display, a draggable threshold, a separate gain reduction strip and a transfer curve. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
 | **De-esser** | Soft split-band de-esser. Everything above the chosen frequency becomes a dynamic band that is turned down only when sibilance hits. Modes: **Split band**, **Wide** (turns the whole signal down), **Listen** (hear the sidechain band). Drag the frequency on the graph, drag the threshold on the level meter. |
 | **Denoiser** | Real-time spectral noise reduction with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The teal bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Hysteresis** (once a band has opened for the voice, its close threshold drops lower the more you turn it up, so word endings stay open longer; 0% = off), **Ratio** (one for all bands, expander style: 1:1 = no reduction, 2:1 = normal, higher = harder, towards a gate; the reduction never goes past Range), **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **St.link**. The six bands always cover the whole spectrum (20 Hz to 20 kHz). Defaults: Bias +1 dB, Range -48 dB, Ratio 3.5:1, Hysteresis 100%, Voice protect 100%, Attack 0.1 ms, Release 2 ms, St.link 0%. Adds about 21 ms of latency. |
-| **Channel EQ** | Four-band channel-strip EQ: **HP** (16-350 Hz) and **LP** (1-20 kHz) filters with a **Filters** on/off button, **LF** shelf (30-450 Hz, **Bell** button turns it into a bell), **LMF** bell (0.2-2.5 kHz) and **HMF** bell (0.6-7 kHz) with Q, **HF** shelf (1.5-16 kHz, **Bell** button), In / Out gain and an **IN** button. While you hold a band's frequency knob, that band is soloed so you hear exactly what you are picking. |
-| **Low / High Cut** | Two knobs: **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz), both 24 dB/oct. At the ends of their ranges (20 Hz and 20 kHz) the filters are off. |
-| **Space** | Reverb and delay in one. **Reverb** and **Delay** amount knobs, **Dry** level, **Time** (reverb decay in seconds, drag the box), **Rate** (delay synced to the BPM, 1/1 to 1/16 including dotted and triplet) with **Ping-pong**, **VRB DUCK** and **DLY DUCK** (turn the reverb or delay down while the dry signal plays, so the vocal stays clear), and a **tone slider** under it (left darker, right brighter) for both effects. In / Duck / Out meters for each effect, In / Out gain. |
-| **Vocal FX** | One-knob vocal effects. Pick a mode with the arrows, then turn the big **SFX** knob: **Pitch Widener** (left a little higher, right a little lower, for width), **Chorus** (three voices across the stereo field), **Mega Mod** (deep stereo flanging with slow auto-pan), **Phaser** (6-stage stereo phaser), **Unison** (four detuned voices). In / Out gain and meters. |
 | **Saturator** | Analog-style saturation with Tape, Tube and Fuzz models: Drive, Tone, Mix, Output. |
 | **Reverb** | Algorithmic reverb: Size, Damping, Width, Pre-delay, Mix. |
 | **Delay** | Stereo delay with Feedback, Tone, Mix, **Ping-pong** and **Sync to BPM** (1/1 to 1/16, dotted and triplet values; 1/8 by default). Choose **Off** to set the time in milliseconds. |
+| **Space** | Reverb and delay in one. **Reverb** and **Delay** amount knobs, **Dry** level, **Time** (reverb decay in seconds, drag the box), **Rate** (delay synced to the BPM, 1/1 to 1/16 including dotted and triplet) with **Ping-pong**, **VRB DUCK** and **DLY DUCK** (turn the reverb or delay down while the dry signal plays, so the vocal stays clear), and a **tone slider** under it (left darker, right brighter) for both effects. **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz) filter only the reverb and delay, never the dry signal; at the ends of their ranges they are off. In / Duck / Out meters for each effect, In / Out gain. |
 | **Chorus / Flanger** | Modulated delay from chorus to flanger: Rate, Depth, Delay, Feedback, Mix. |
+| **Vocal FX** | One-knob vocal effects. Pick a mode with the arrows, then turn the big **SFX** knob: **Pitch Widener** (left a little higher, right a little lower, for width), **Chorus** (three voices across the stereo field), **Mega Mod** (deep stereo flanging with slow auto-pan), **Phaser** (6-stage stereo phaser), **Unison** (four detuned voices). In / Out gain and meters. |
 | **Stereo Widener** | Mid/side width control. |
 | **Recorder** | Records whatever reaches its slot to a WAV file. This is how you export. See below. |
 
@@ -260,8 +265,8 @@ Source files:
 | `zs_engine.h` | Audio engine, routing, automation, loudness meter, undo history |
 | `zs_stock.h` | Stock plugin DSP |
 | `zs_stock2.h` | Channel EQ, Space and Vocal FX DSP |
-| `zs_plugui2.h` | Channel EQ, Space and Vocal FX editors |
 | `zs_plugui.h` | Stock plugin editors |
+| `zs_plugui2.h` | Channel EQ, Space and Vocal FX editors |
 | `zs_denoise.h` | Denoiser spectral engine |
 | `zs_remote.h` | Out-of-process VST3 hosting and plugin scanning |
 | `zs_common.h` | Shared types: parameters, filters |
@@ -270,4 +275,3 @@ Source files:
 ## License
 
 This project uses JUCE under the GPLv3, so ZeroSave DAW is distributed under the GNU General Public License v3.
-
