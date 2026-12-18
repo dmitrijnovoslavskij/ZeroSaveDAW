@@ -14,7 +14,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **Automatic latency compensation.** Plugins that delay the sound are lined up across every track, send and bus, and recordings are moved back so they land on the beat you played to.
 - **Automate anything.** Any knob of any plugin, built-in or VST3, with Learn and a dedicated automation lane.
 - **Full undo and redo**, including knob moves inside VST3 plugin windows.
-- **17 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, a live pitch tuner, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob vocal effects unit, stereo widener and the Recorder.
+- **17 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, a live pitch tuner, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob stereo effects unit, stereo widener and the Recorder.
 
 ## Quick start
 
@@ -178,7 +178,7 @@ All stock plugins open in their own windows. Every plugin has **In gain**, **Out
 | **Delay** | Stereo delay with Feedback, Tone, Mix, **Ping-pong** and **Sync to BPM** (1/1 to 1/16, dotted and triplet values; 1/8 by default). Choose **Off** to set the time in milliseconds. |
 | **Space** | Reverb and delay in one. **Reverb** and **Delay** amount knobs, **Dry** level, **Time** (reverb decay in seconds, drag the box), **Rate** (delay synced to the BPM, 1/1 to 1/16 including dotted and triplet) with **Ping-pong**, **VRB DUCK** and **DLY DUCK** (turn the reverb or delay down while the dry signal plays, so the vocal stays clear), and a **tone slider** under it (left darker, right brighter) for both effects. **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz) filter only the reverb and delay, never the dry signal; at the ends of their ranges they are off. In / Duck / Out meters for each effect, In / Out gain. |
 | **Chorus / Flanger** | Modulated delay from chorus to flanger: Rate, Depth, Delay, Feedback, Mix. |
-| **Vocal FX** | One-knob vocal effects. Pick a mode with the arrows, then turn the big **SFX** knob: **Pitch Widener** (left a little higher, right a little lower, for width), **Chorus** (three voices across the stereo field), **Mega Mod** (deep stereo flanging with slow auto-pan), **Phaser** (6-stage stereo phaser), **Unison** (four detuned voices). In / Out gain and meters. |
+| **Stereo FX** | One-knob stereo effects. Pick a mode with the arrows, then turn the big **SFX** knob: **Pitch Widener** (left a little higher, right a little lower, for width), **Chorus** (three voices across the stereo field), **Mega Mod** (deep stereo flanging with slow auto-pan), **Phaser** (6-stage stereo phaser), **Unison** (four detuned voices). The left and right sides are modulated as mirror images, so the effect is wide but never leans to one side. SFX is at 1.00 by default. In / Out gain and meters. |
 | **Stereo Widener** | Mid/side width control. |
 | **Recorder** | Records whatever reaches its slot to a WAV file. This is how you export. See below. |
 
@@ -265,9 +265,9 @@ Source files:
 | `App.cpp` | Main window, playlist, track headers, FX window, plugin browser, toolbar |
 | `zs_engine.h` | Audio engine, routing, automation, loudness meter, undo history |
 | `zs_stock.h` | Stock plugin DSP |
-| `zs_stock2.h` | Channel EQ, Space, Vocal FX and Live Tuner DSP |
+| `zs_stock2.h` | Channel EQ, Space, Stereo FX and Live Tuner DSP |
 | `zs_plugui.h` | Stock plugin editors |
-| `zs_plugui2.h` | Channel EQ, Space, Vocal FX and Live Tuner editors |
+| `zs_plugui2.h` | Channel EQ, Space, Stereo FX and Live Tuner editors |
 | `zs_denoise.h` | Denoiser spectral engine |
 | `zs_tune.h` | Live Tuner pitch detection and shifting engine |
 | `zs_remote.h` | Out-of-process VST3 hosting and plugin scanning |
