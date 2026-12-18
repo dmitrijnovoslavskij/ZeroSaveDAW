@@ -14,7 +14,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **Automatic latency compensation.** Plugins that delay the sound are lined up across every track, send and bus, and recordings are moved back so they land on the beat you played to.
 - **Automate anything.** Any knob of any plugin, built-in or VST3, with Learn and a dedicated automation lane.
 - **Full undo and redo**, including knob moves inside VST3 plugin windows.
-- **16 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob vocal effects unit, stereo widener and the Recorder.
+- **17 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, a live pitch tuner, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob vocal effects unit, stereo widener and the Recorder.
 
 ## Quick start
 
@@ -137,7 +137,7 @@ Automation plays while the transport is running. When stopped, you can move the 
 
 ## Latency compensation
 
-Some plugins delay the sound: the Denoiser (about 21 ms), the Limiter (its lookahead), and many VST3s such as pitch correctors. ZeroSave DAW compensates automatically:
+Some plugins delay the sound: the Denoiser (about 21 ms), the Live Tuner (about 3.8 ms), the Limiter (its lookahead), and many VST3s. ZeroSave DAW compensates automatically:
 
 - Every plugin reports its delay, including VST3 plugins running in their own processes.
 - Every path to the master (tracks, sends, buses, chains of buses, master inserts) is delayed so all of them line up with the slowest one. Example: three tracks whose plugins add 100 ms, 200 ms and 0 ms get 100 ms, nothing and 200 ms added, so all three arrive together. Wet / Dry inside a slot is aligned too, so blending a delayed plugin never sounds like a flanger.
@@ -164,7 +164,7 @@ All stock plugins open in their own windows. Every plugin has **In gain**, **Out
 
 | Plugin | What it does |
 |---|---|
-| **Pro EQ** | Graphical parametric EQ with up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it), band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
+| **Pro EQ** | Graphical parametric EQ with up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it) with per-band **Dyn thresh**, **Dyn range**, **Dyn attack** (0.1 to 200 ms, default 5) and **Dyn release** (5 to 2000 ms, default 80), band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
 | **Channel EQ** | Four-band channel-strip EQ: **HP** (16-350 Hz) and **LP** (1-20 kHz) filters with a **Filters** on/off button, **LF** shelf (30-450 Hz, **Bell** button turns it into a bell), **LMF** bell (0.2-2.5 kHz) and **HMF** bell (0.6-7 kHz) with Q, **HF** shelf (1.5-16 kHz, **Bell** button), In / Out gain and an **IN** button. While you hold a band's frequency knob, that band is soloed so you hear exactly what you are picking. |
 | **Low / High Cut** | Two knobs: **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz), both 24 dB/oct. At the ends of their ranges (20 Hz and 20 kHz) the filters are off. |
 | **Compressor** | Clean compressor with a scrolling display: input/output levels, a separate gain reduction strip under them, a draggable threshold line and a transfer curve with the current level. Threshold, Ratio, Attack, Release, Knee, Makeup. Defaults: Threshold -18 dB, Ratio 4:1, Attack 2.5 ms, Release 10 ms, Knee 6 dB, Makeup 0 dB. |
@@ -172,6 +172,7 @@ All stock plugins open in their own windows. Every plugin has **In gain**, **Out
 | **Gate / Expander** | Gate and expander in one, with a scrolling level display, a draggable threshold, a separate gain reduction strip and a transfer curve. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. |
 | **De-esser** | Soft split-band de-esser. Everything above the chosen frequency becomes a dynamic band that is turned down only when sibilance hits. Modes: **Split band**, **Wide** (turns the whole signal down), **Listen** (hear the sidechain band). Drag the frequency on the graph, drag the threshold on the level meter. |
 | **Denoiser** | Real-time spectral noise reduction with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The teal bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Hysteresis** (once a band has opened for the voice, its close threshold drops lower the more you turn it up, so word endings stay open longer; 0% = off), **Ratio** (one for all bands, expander style: 1:1 = no reduction, 2:1 = normal, higher = harder, towards a gate; the reduction never goes past Range), **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **St.link**. The six bands always cover the whole spectrum (20 Hz to 20 kHz). Defaults: Bias +1 dB, Range -48 dB, Ratio 3.5:1, Hysteresis 100%, Voice protect 100%, Attack 0.1 ms, Release 2 ms, St.link 0%. Adds about 21 ms of latency. |
+| **Live Tuner** | Real-time pitch correction (A4 = 440 Hz by default) with about **3.8 ms** of latency, built for live use and tracking. **Key** (C to B) and **Scale** (Chromatic, Major, Minor, Harmonic minor, Melodic minor, Dorian, Phrygian, Lydian, Mixolydian, Major pentatonic, Minor pentatonic, Blues): the voice is pulled only to notes of that scale; a sung note outside it goes to the nearest note that is in it. Chromatic (the default) uses every semitone. **Detune** moves the whole note grid smoothly by up to one semitone up or down, for beats that aren't tuned to A4 = 440 Hz (for example 432 Hz). Under it the tuner shows every conversion at once: A4 in Hz, cents, semitones, the frequency ratio and how many Hz above or below 440. You can also type the value: cents (`-31.8`), semitones (`-0.3 st`) or just the A4 frequency (`432`). Double-click returns to 440 Hz. Two main knobs. **Speed**: how fast the pitch is pulled to the nearest note of the scale, from a slow, gentle glide (about 0.8 s) to an instant, hard snap. **Naturalness**: what gets corrected. At 0% the exact pitch at every moment is corrected, so vibrato and small wobbles are flattened (robotic). At 100% only the centre of the note is corrected, so vibrato and natural inflection pass through while the note still lands in tune. Fast + 0% = hard robotic effect; slow + 100% = transparent tuning. Correction is always active (there is no hidden mode that switches it off by distance to the note). Breaths, noise and consonants are recognised as unpitched and pass through untouched. A display shows the target note, how far off you sing and how much is being corrected. |
 | **Saturator** | Analog-style saturation with Tape, Tube and Fuzz models: Drive, Tone, Mix, Output. |
 | **Reverb** | Algorithmic reverb: Size, Damping, Width, Pre-delay, Mix. |
 | **Delay** | Stereo delay with Feedback, Tone, Mix, **Ping-pong** and **Sync to BPM** (1/1 to 1/16, dotted and triplet values; 1/8 by default). Choose **Off** to set the time in milliseconds. |
@@ -243,7 +244,7 @@ Notes:
 - Overlapping clips on a track all play at once; there is no take / comp lane switching yet.
 - Undo restores VST3 parameter values, but not a full preset change inside a plugin.
 - The VST3 plugin list is not saved (by design), so plugins are rescanned at every start.
-- Not built yet: clip fades and crossfades, a real-time pitch corrector, a graphical note / pitch editor, a multiband compressor, and an external sidechain input for the compressor.
+- Not built yet: clip fades and crossfades, a graphical note / pitch editor, a multiband compressor, and an external sidechain input for the compressor.
 
 ## Building from source
 
@@ -264,10 +265,11 @@ Source files:
 | `App.cpp` | Main window, playlist, track headers, FX window, plugin browser, toolbar |
 | `zs_engine.h` | Audio engine, routing, automation, loudness meter, undo history |
 | `zs_stock.h` | Stock plugin DSP |
-| `zs_stock2.h` | Channel EQ, Space and Vocal FX DSP |
+| `zs_stock2.h` | Channel EQ, Space, Vocal FX and Live Tuner DSP |
 | `zs_plugui.h` | Stock plugin editors |
-| `zs_plugui2.h` | Channel EQ, Space and Vocal FX editors |
+| `zs_plugui2.h` | Channel EQ, Space, Vocal FX and Live Tuner editors |
 | `zs_denoise.h` | Denoiser spectral engine |
+| `zs_tune.h` | Live Tuner pitch detection and shifting engine |
 | `zs_remote.h` | Out-of-process VST3 hosting and plugin scanning |
 | `zs_common.h` | Shared types: parameters, filters |
 | `shm.cpp`, `shm.h` | Windows shared memory and events |
