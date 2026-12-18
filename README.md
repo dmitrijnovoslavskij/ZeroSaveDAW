@@ -12,7 +12,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 - **Crash-proof VST3 hosting.** Every VST3 plugin runs in its own process. If a plugin crashes, only that plugin dies: its slot is bypassed and the DAW keeps playing.
 - **Shared audio.** Uses Windows Audio (WASAPI shared mode), so your browser, player and other apps keep playing while the DAW is open.
 - **Automatic latency compensation.** Plugins that delay the sound are lined up across every track, send and bus, and recordings are moved back so they land on the beat you played to.
-- **External sidechain** for the stock Compressor, Gate / Expander and the dynamic bands of the Pro EQ: click the Sidechain box and pick which track drives it.
+- **External sidechain** for the stock Compressor, Gate / Expander, the dynamic bands of the Pro EQ and any VST3 with a sidechain input: click the Sidechain box and pick which track drives it. Latency compensated.
 - **Automate anything.** Any knob of any plugin, built-in or VST3, with Learn and a dedicated automation lane.
 - **Full undo and redo**, including knob moves inside VST3 plugin windows.
 - **17 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, a live pitch tuner, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob stereo effects unit, stereo widener and the Recorder.
@@ -117,10 +117,12 @@ Group tracks can send and bus only to groups further down the track list, so fee
 
 The Compressor, Gate / Expander and Pro EQ have a **Sidechain** box at the top of their window. Click it and pick any track or group: its signal now drives the detector (when to compress, open, or move a dynamic EQ band), while the plugin still processes its own track. Example: put a Compressor on the bass, choose the kick track as Sidechain, and the bass ducks on every kick. **Off (own signal)** goes back to normal. In the Pro EQ the choice applies to the dynamic bands whose **Ext SC** button is on; each band listens to the chosen track filtered at its own frequency, in its own Stereo / Mid / Side mode. Works on tracks, groups and Master FX.
 
+**VST3 plugins** that have a sidechain input (most compressors, gates, dynamic EQs and ducking tools do) get a **Sidechain** box right under their slot in the FX panel, once the plugin has loaded. Pick a track there and it is fed into the plugin's sidechain input (stereo, or mixed to mono if the plugin wants mono). Then switch the sidechain on inside the plugin itself, the way that plugin does it (often a button called SC, Ext or Side). With Off, the plugin's sidechain input gets silence.
+
 - The sidechain signal is the source track's output after its plugins and its volume fader (post-fader), so muting or turning down the source turns down the sidechain too.
 - Any track can be the source, in any order in the list: sources are always processed first.
 - If you build a circle (A sidechains B and B sidechains A), it still works, one side just reacts to the other one block later. No crashes, no feedback.
-- The sidechain path is not latency compensated: if the source has plugins with latency, the ducking arrives that much later.
+- The sidechain is latency compensated, also in chains with buses and in Master FX. If the plugin sits later in time than the source (for example a latency plugin before it on its track), the sidechain is delayed to match. If the source is the later one (for example a 100 ms plugin on the kick), the track with the sidechained plugin is delayed instead, so the ducking lands exactly on the hit. This can add a bit to the total compensation shown as **PDC**. Only sidechain circles cannot be aligned and stay as described above.
 - The choice is undoable and is copied by Clone track. If the source track is deleted, the box goes back to Off.
 
 ### Master FX and loudness
@@ -255,7 +257,7 @@ Notes:
 - Overlapping clips on a track all play at once; there is no take / comp lane switching yet.
 - Undo restores VST3 parameter values, but not a full preset change inside a plugin.
 - The VST3 plugin list is not saved (by design), so plugins are rescanned at every start.
-- Not built yet: clip fades and crossfades, a graphical note / pitch editor, a multiband compressor. External sidechain is only in the stock Compressor, Gate / Expander and Pro EQ; VST3 plugins do not receive a sidechain input yet.
+- Not built yet: clip fades and crossfades, a graphical note / pitch editor, a multiband compressor. External sidechain works in the stock Compressor, Gate / Expander and Pro EQ and in VST3 plugins that have a sidechain input; other stock plugins have none.
 
 ## Building from source
 
