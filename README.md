@@ -226,7 +226,7 @@ The Recorder can also sit on a single track or a group to record just that part 
 
 ## VST3 plugins
 
-- At every start, the DAW scans the standard VST3 folder (`C:\Program Files\Common Files\VST3`). The scan runs in a separate process: found plugins appear in the browser while it runs, and a plugin that crashes the scan is skipped instead of taking the DAW down. **Rescan plugins** scans again.
+- At every start, the DAW scans the standard VST3 folder (`C:\Program Files\Common Files\VST3`). The scan runs in separate processes: found plugins appear in the browser while it runs, and a plugin that crashes the scan is skipped instead of taking the DAW down. **Rescan plugins** scans again.
 - Click an insert slot to open the plugin browser. Type to search by name, vendor or category; several words narrow the search (for example `comp eq`). Stock plugins (vendor "Ephemera") are listed first, in amber and in alphabetical order, followed by third-party plugins, also A-Z. The list updates live while the scan is running, so newly found plugins appear without reopening it. Enter or double-click inserts the plugin, **Remove plugin** empties the slot.
 - **Edit** opens the plugin's own window, detached from the main window. Closing it only hides it; the plugin keeps running.
 - Each VST3 plugin runs in its own `Ephemera` process, so you will see several of them in Task Manager. That is expected.
@@ -234,7 +234,8 @@ The Recorder can also sit on a single track or a group to record just that part 
 
 Notes:
 
-- Plugins packaged in a `WaveShell` container are skipped during the scan and never appear in the browser. That container loader is unreliable in third-party hosts, and skipping it keeps scanning fast and stable.
+- **Shell containers** (`WaveShell` files, which hold many plugins in one file, also when the container is a bundle folder with the library inside) are supported, and every plugin inside them shows up in the browser. After the normal scan, each container is scanned on its own, in a separate process with a hard 30-second limit. Only the container's list of plugins is read (the plugins are not started one by one), so even a container with hundreds of plugins is listed in seconds. If a container hangs, crashes or returns a broken list, only that process is killed; the rest of the scan is not affected. Every plugin found in a container is checked before it is listed (it needs a name, a plugin ID, a sane channel count, the right file, and must not be listed twice). Bad entries or whole containers are skipped, and the reason is shown in the status bar when the scan finishes (for example `WaveShell1-VST3.vst3 skipped: timed out after 30 s`).
+- A plugin from a container is loaded by its exact plugin ID and name, so you always get the plugin you picked, not the first one in the container. Its process keeps the container loaded for as long as the plugin runs. If it fails to load, its slot shows `[failed: ...]`; if it hangs while loading (more than 20 s) or crashes later, the slot shows `[failed: loading timed out]` or `[crashed - bypassed]`. The audio engine keeps running either way.
 - Plugins that run on external DSP hardware need that hardware connected; native versions work without it.
 - Only VST3 is supported. VST2 and CLAP are not.
 
@@ -305,6 +306,7 @@ Source files:
 | `zs_remote.h` | Out-of-process VST3 hosting and plugin scanning |
 | `zs_common.h` | Shared types: parameters, filters |
 | `shm.cpp`, `shm.h` | Windows shared memory and events |
+| `juce-patches/` | Small changes to JUCE's VST3 loader (`juce_VST3PluginFormat.cpp` and `.h`): pick a plugin inside a container by ID as well as name, and a quick lister that reads a container's plugin list without starting every plugin. Copy both files over `JUCE/modules/juce_audio_processors/format_types/` before building. |
 | `fonts/` | The embedded typeface (see License) |
 | `icon/` | Program icon images (512 px and a simplified 32 px version) |
 
