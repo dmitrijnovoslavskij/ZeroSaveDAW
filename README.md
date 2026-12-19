@@ -1,27 +1,28 @@
-# ZeroSave DAW
+# Ephemera
 
 A portable, single-window DAW for Windows that never saves a project.
 
-ZeroSave DAW is one `.exe`. There is no installer, no project file and no settings left behind. You open it, record, edit and mix, and the only thing that survives when you close it is the audio you render with the **Recorder**. Tracks, edits, automation and plugin settings are gone the moment the window closes. It is built for quick sessions where you want to get an idea down and walk away with a WAV, not a folder of project files.
+The name says it: a session in Ephemera is fleeting. Ephemera is one `.exe`. There is no installer, no project file and no settings left behind. You open it, record, edit and mix, and the only thing that survives when you close it is the audio you render with the **Recorder**. Tracks, edits, automation and plugin settings are gone the moment the window closes. It is built for quick sessions where you want to get an idea down and walk away with a WAV, not a folder of project files.
 
 ## Highlights
 
 - **Zero persistence.** No project files, no registry entries, no config files. Close the window and the session is gone.
-- **Portable.** A single `ZeroSaveDAW.exe` that runs from any folder or USB stick and depends only on Windows system libraries.
+- **Portable.** A single `Ephemera.exe` that runs from any folder or USB stick and depends only on Windows system libraries.
 - **One window.** A playlist where tracks, groups, automation, inserts, sends and buses are all reached from the playlist. There is no separate mixer window.
 - **Crash-proof VST3 hosting.** Every VST3 plugin runs in its own process. If a plugin crashes, only that plugin dies: its slot is bypassed and the DAW keeps playing.
 - **Shared audio.** Uses Windows Audio (WASAPI shared mode), so your browser, player and other apps keep playing while the DAW is open.
 - **Automatic latency compensation.** Plugins that delay the sound are lined up across every track, send and bus, and recordings are moved back so they land on the beat you played to.
-- **External sidechain** for the stock Compressor, Gate / Expander, the dynamic bands of the Pro EQ and any VST3 with a sidechain input: click the Sidechain box and pick which track drives it. Latency compensated.
+- **External sidechain** for the stock Compressor, Gate / Expander, the dynamic bands of the Parametric EQ and any VST3 with a sidechain input: click the Sidechain box and pick which track drives it. Latency compensated.
+- **Analog look that stays light.** Brushed and bead-blasted metal panels, wrinkle and hammertone paint, glossy and soft-touch knobs, glass displays with segment digits and LED meters. Every texture and knob body is drawn once and reused, so the interface costs no more CPU than a flat one and runs on old computers.
 - **Automate anything.** Any knob of any plugin, built-in or VST3, with Learn and a dedicated automation lane.
 - **Full undo and redo**, including knob moves inside VST3 plugin windows.
 - **17 built-in plugins** with visual editors: two EQs, a low / high cut filter, compressor, limiter, gate / expander, de-esser, denoiser, a live pitch tuner, saturator, reverb, delay, a reverb + delay unit, chorus / flanger, a one-knob stereo effects unit, stereo widener and the Recorder.
 
 ## Quick start
 
-1. Run `ZeroSaveDAW.exe`. It opens with **Track 1** and **Group 1**, using your default Windows playback and recording devices.
+1. Run `Ephemera.exe`. It opens with **Track 1** and **Group 1**, using your default Windows playback and recording devices.
 2. Drag audio files into the window (or use **Import**). Each file gets its own track.
-3. Press **Space** to play. Click the ruler to place the playhead.
+3. Press **Space** to play and pause. Click the ruler to place the playhead. Press **Space twice quickly** to stop and jump back to where you placed it.
 4. Click **FX** on a track to add plugins. Click a slot to pick a plugin, **Edit** to open it.
 5. To export: open **Master FX**, put **Recorder** in the last slot, press **Record** in the Recorder, then **Play**. Press **Stop** in the Recorder and choose where to save the WAV.
 
@@ -31,10 +32,10 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 
 | Control | What it does |
 |---|---|
-| **Play / Pause** | Starts and pauses playback (also **Space**). Playback keeps going through silence until you stop it. |
+| **Play / Pause** | Starts and pauses playback (also **Space**). Playback keeps going through silence until you stop it. **Space twice quickly**: stop and jump back to the spot where you last put the playhead by hand (by clicking the timeline, or with Home). Buttons and knobs never take the keyboard, so Space always means play / pause. |
 | **Stop** | One click: stop and return to where you last placed the playhead. Double-click: jump to the loop start, or to the start of the song if there is no loop. |
 | **Rec** | Records the audio input. See [Recording](#recording). |
-| Time display | Bar.beat and minutes:seconds of the playhead. |
+| Time display | Bar.beat and minutes:seconds of the playhead, on a segment display. |
 | **Move (V), Cut (C), Points (P), Draw (D), Select (S)** | Playlist tools. See [Editing](#editing). |
 | **+ / -** | Zoom out and in (also **Ctrl + mouse wheel**). |
 | **BPM** | Session tempo, 20 to 300. Drag up/down for 1 BPM steps, Ctrl / Shift / right-drag for 0.01 steps, mouse wheel for 1 BPM (Ctrl: 0.1), double-click to type. |
@@ -50,7 +51,7 @@ ZeroSave DAW is one `.exe`. There is no installer, no project file and no settin
 | **Audio...** | Choose the input and output device, sample rate and buffer size. |
 | **Rescan plugins** | Scans the VST3 folder again. |
 
-The status bar at the bottom shows what the DAW is doing (plugin scan progress, what Learn caught, why something didn't happen).
+The status bar at the bottom shows what the DAW is doing (plugin scan progress, what Learn caught, why something didn't happen). The Ephemera logo sits at its right end; when the window is wide enough, a larger logo also appears at the right of the toolbar.
 
 There is deliberately **no master fader**. The master output is exactly what your master inserts produce, so the Recorder and the loudness meter always see the signal you will export. Use **Listen** to change how loud you hear it.
 
@@ -62,6 +63,7 @@ Each track header has:
 - **M** mute and **S** solo. Solo silences the other audio tracks but never the groups, so soloed tracks are still heard through their groups.
 - **●** input monitor and record arm (red when on).
 - **FX** opens the track's inserts, sends and buses.
+- **Clr A** clears all automation on the track: the volume automation and the points of every automation lane (the empty lanes stay; delete them with their **x**). Ctrl+Z brings it back.
 - **Track / Group** switch.
 - **Trim** removes silence and DC offset from the track's clips (see below).
 - **Delete** removes the track.
@@ -77,8 +79,8 @@ Click a header to select the track. Ctrl-click adds tracks to the selection, Shi
 |---|---|
 | **Move (V)** | Click a clip to select it, drag to move. Every selected clip moves together, keeping the gaps between them. Drag up or down to move clips to another track; they then play through that track's plugins and routing. Clips can't be dropped on Group tracks. Ctrl-click adds or removes a clip from the selection. Dragging on empty space draws a selection box. |
 | **Cut (C)** | Click a clip to split it at that point. |
-| **Points (P)** | Click on a track or automation lane to add a point, drag a point to move it, right-click a point to delete it. |
-| **Draw (D)** | Hold the mouse and draw an automation curve freehand. Extra points are cleaned up when you let go. |
+| **Points (P)** | Click on a track or automation lane to add a point, drag a point to move it, right-click a point to delete it. The point handles are shown only while this tool is active; with the other tools, automation is just a line. |
+| **Draw (D)** | Hold the mouse and draw an automation curve freehand. It is drawn as a plain line while you draw; when you let go, hand jitter is smoothed out and extra points are removed, so you get a clean, smooth curve. |
 | **Select (S)** | Drag a box to select every clip it touches, across as many tracks as you like. Ctrl keeps the clips already selected. |
 
 - The grid follows the BPM: bars and beats on the ruler, snapping to 1/16 notes. Hold **Alt** to place things freely.
@@ -115,7 +117,7 @@ Group tracks can send and bus only to groups further down the track list, so fee
 
 ### External sidechain
 
-The Compressor, Gate / Expander and Pro EQ have a **Sidechain** box at the top of their window. Click it and pick any track or group: its signal now drives the detector (when to compress, open, or move a dynamic EQ band), while the plugin still processes its own track. Example: put a Compressor on the bass, choose the kick track as Sidechain, and the bass ducks on every kick. **Off (own signal)** goes back to normal. In the Pro EQ the choice applies to the dynamic bands whose **Ext SC** button is on; each band listens to the chosen track filtered at its own frequency, in its own Stereo / Mid / Side mode. Works on tracks, groups and Master FX.
+The Compressor, Gate / Expander and Parametric EQ have a **Sidechain** box at the top of their window. Click it and pick any track or group: its signal now drives the detector (when to compress, open, or move a dynamic EQ band), while the plugin still processes its own track. Example: put a Compressor on the bass, choose the kick track as Sidechain, and the bass ducks on every kick. **Off (own signal)** goes back to normal. In the Parametric EQ the choice applies to the dynamic bands whose **Ext SC** button is on; each band listens to the chosen track filtered at its own frequency, in its own Stereo / Mid / Side mode. Works on tracks, groups and Master FX.
 
 **VST3 plugins** that have a sidechain input (most compressors, gates, dynamic EQs and ducking tools do) get a **Sidechain** box right under their slot in the FX panel, once the plugin has loaded. Pick a track there and it is fed into the plugin's sidechain input (stereo, or mixed to mono if the plugin wants mono). Then switch the sidechain on inside the plugin itself, the way that plugin does it (often a button called SC, Ext or Side). With Off, the plugin's sidechain input gets silence.
 
@@ -130,7 +132,7 @@ The Compressor, Gate / Expander and Pro EQ have a **Sidechain** box at the top o
 **Master FX** has 10 insert slots and, under them, a **loudness meter** (EBU R128 / ITU-R BS.1770) measured on the master output:
 
 - **Long-term** (integrated, gated) loudness in LUFS.
-- **Short-term** (3 s) loudness in LUFS, also shown as a bar from -40 to 0 LUFS with a -14 LUFS reference mark.
+- **Short-term** (3 s) loudness in LUFS, also shown as an LED meter from -40 to 0 LUFS with a printed scale and a -14 LUFS reference mark.
 - **Momentary** (0.4 s) loudness.
 - **Dynamic range** (LRA) in LU.
 - **Reset** starts a new measurement. The meter keeps measuring even when the window is closed.
@@ -146,11 +148,13 @@ The Compressor, Gate / Expander and Pro EQ have a **Sidechain** box at the top o
 3. Press **+ Automation**. An automation lane appears under the track, showing the control's name and current value.
 4. Edit the lane with **Points** or **Draw**. Click **x** on the lane header to delete it.
 
+To erase all automation of a track at once, press **Clr A** in its header (undoable).
+
 Automation plays while the transport is running. When stopped, you can move the control freely. Open stock plugin windows show their knobs moving with the automation.
 
 ## Latency compensation
 
-Some plugins delay the sound: the Denoiser (about 21 ms), the Live Tuner (about 3.8 ms), the Limiter (its lookahead), and many VST3s. ZeroSave DAW compensates automatically:
+Some plugins delay the sound: the Denoiser (about 21 ms), the Live Tuner (about 3.8 ms), the Limiter (its lookahead), and many VST3s. Ephemera compensates automatically:
 
 - Every plugin reports its delay, including VST3 plugins running in their own processes.
 - Every path to the master (tracks, sends, buses, chains of buses, master inserts) is delayed so all of them line up with the slowest one. Example: three tracks whose plugins add 100 ms, 200 ms and 0 ms get 100 ms, nothing and 200 ms added, so all three arrive together. Wet / Dry inside a slot is aligned too, so blending a delayed plugin never sounds like a flanger.
@@ -171,20 +175,32 @@ The arrow buttons in the toolbar, **Ctrl+Z** and **Ctrl+Y** (or **Ctrl+Shift+Z**
 
 One knob gesture, from press to release, is one undo step. Controls that are being moved by automation during playback do not fill the history.
 
+## The look
+
+Ephemera is styled like studio hardware, not like a flat app:
+
+- **Materials.** Brushed and polished metal (the toolbar, track headers, buttons, many plugin panels), bead-blasted satin metal, wrinkle and hammertone paint, smooth plastic, soft-touch rubber, and a little walnut on the Channel EQ. Each stock plugin has its own panel finish.
+- **Knobs.** Steel knurled skirts with soft-touch rubber caps, glossy black or coloured plastic caps, and machined aluminium for the big knobs, each with a printed scale and a lit arc that shows the value.
+- **Displays.** Recessed glass screens for graphs, segment digits for time, BPM and loudness, LED meters for levels.
+- **Light.** Reflections on metal come from a few fixed "lamps", so neighbouring parts share the same highlight. Shadows and gradients are short and quiet; crisp hairlines and square frames give the rounded controls something straight to sit against.
+- **Colours.** Cool graphite and steel, off-white lettering, amber lamps, phosphor-green displays.
+- **Performance.** Textures, panels, display backgrounds and knob bodies are rendered once (at your screen's scaling) and then only copied. While playing, only the thin strip around the playhead is redrawn, not the whole playlist. The audio clips in the playlist are kept flat and simple on purpose.
+- **Icon.** The Ephemera logo (a short burst of sound dissolving into fading echoes) is the program icon in the taskbar and the window title, with a simplified version for the smallest sizes.
+
 ## Stock plugins
 
 All stock plugins open in their own windows. Every plugin has **In gain**, **Out gain** and **Wet / Dry** (at 0 the plugin is bypassed). Knobs: drag up/down, double-click resets. Every control can be automated.
 
 | Plugin | What it does |
 |---|---|
-| **Pro EQ** | Graphical parametric EQ with up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it) with per-band **Dyn thresh**, **Dyn range**, **Dyn attack** (0.1 to 200 ms, default 5) and **Dyn release** (5 to 2000 ms, default 80), **Sidechain** box at the top plus a per-band **Ext SC** button (on by default, shown for dynamic bands): dynamic bands with Ext SC on react to the chosen track instead of their own signal, for example a dip around 2 to 4 kHz in the guitars only while the vocal sings; band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. |
+| **Parametric EQ** | Graphical parametric EQ with up to 12 bands: Bell, Low/High shelf, Low/High cut (12/24/48 dB/oct), Notch, Band pass. Per-band Stereo / Mid / Side, **Dynamic** mode (the band moves with the signal and the curve shows it) with per-band **Dyn thresh**, **Dyn range**, **Dyn attack** (0.1 to 200 ms, default 5) and **Dyn release** (5 to 2000 ms, default 80), **Sidechain** box at the top plus a per-band **Ext SC** button (on by default, shown for dynamic bands): dynamic bands with Ext SC on react to the chosen track instead of their own signal, for example a dip around 2 to 4 kHz in the guitars only while the vocal sings; band **Solo**, **Bypass**, pre/post spectrum analyzer. Double-click the graph to add a band, drag to move it, mouse wheel for Q, right-click to delete. Under the graph, the selected band's main controls sit in the first row; the second row holds Dyn attack / release, the band buttons (Dynamic, Ext SC, Solo, Bypass, Delete band) and In / Out gain and Wet / Dry. The analyzer is drawn as a smooth curve. |
 | **Channel EQ** | Four-band channel-strip EQ: **HP** (16-350 Hz) and **LP** (1-20 kHz) filters with a **Filters** on/off button (at the ends of their ranges, 16 Hz and 20 kHz, they are off), **LF** shelf (30-450 Hz, **Bell** button turns it into a bell), **LMF** bell (0.2-2.5 kHz) and **HMF** bell (0.6-7 kHz) with Q, **HF** shelf (1.5-16 kHz, **Bell** button), In / Out gain and an **IN** button. While you hold a band's frequency knob, that band is soloed so you hear exactly what you are picking. |
 | **Low / High Cut** | Two knobs: **Low cut** (20 Hz to 1 kHz) and **High cut** (1 to 20 kHz), both 24 dB/oct. At the ends of their ranges (20 Hz and 20 kHz) the filters are off. |
 | **Compressor** | Clean compressor with a scrolling display: input/output levels, a separate gain reduction strip under them, a draggable threshold line and a transfer curve with the current level. Threshold, Ratio, Attack, Release, Knee, Makeup. Defaults: Threshold -18 dB, Ratio 4:1, Attack 2.5 ms, Release 10 ms, Knee 6 dB, Makeup 0 dB. **Sidechain** box: let another track drive it (ducking). |
 | **Limiter** | Lookahead brickwall limiter. The display shows input and output history, a separate gain reduction strip, a draggable output level line, and In / Out / GR meters with peak hold (double-click the graph to reset them). Gain, Output level (ceiling), Lookahead, Release. |
 | **Gate / Expander** | Gate and expander in one, with a scrolling level display, a draggable threshold, a separate gain reduction strip and a transfer curve. Low ratios expand, high ratios gate. Threshold, Ratio, Range, Attack, Release. **Sidechain** box: open the gate from another track (for example, a kick-triggered gate on a pad). |
 | **De-esser** | Soft split-band de-esser. Everything above the chosen frequency becomes a dynamic band that is turned down only when sibilance hits. Modes: **Split band**, **Wide** (turns the whole signal down), **Listen** (hear the sidechain band). Drag the frequency on the graph, drag the threshold on the level meter. Defaults: Split band, 2 kHz, Threshold -32 dB, Ratio 10:1, Max reduction 24 dB. |
-| **Denoiser** | Real-time spectral noise reduction with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The teal bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Hysteresis** (once a band has opened for the voice, its close threshold drops lower the more you turn it up, so word endings stay open longer; 0% = off), **Ratio** (one for all bands, expander style: 1:1 = no reduction, 2:1 = normal, higher = harder, towards a gate; the reduction never goes past Range), **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **St.link**. The six bands always cover the whole spectrum (20 Hz to 20 kHz). Defaults: Bias +1 dB, Range -48 dB, Ratio 10:1, Hysteresis 90%, Voice protect 60%, Attack 0.1 ms, Release 2 ms, St.link 0%. Adds about 21 ms of latency. |
+| **Denoiser** | Real-time spectral noise reduction with no AI or neural networks. It learns the noise floor automatically and removes it per frequency, fully in the pauses and only gently under the voice, where the voice masks the noise anyway, so the voice keeps its natural tone. 6 **Bias** faders (how hard to reduce, per band) and 6 **Range** faders (maximum reduction, down to -48 dB). The diamond handles left of each row move all six bands together. The mouse wheel moves a fader (or, over a diamond handle, all six) in 0.5 dB steps. The green bars show how much noise is being removed right now. **AUTO** keeps learning the noise while playing (off freezes the learned profile), **SLOW** adapts slowly for steady hiss. Knobs: **Hysteresis** (once a band has opened for the voice, its close threshold drops lower the more you turn it up, so word endings stay open longer; 0% = off), **Ratio** (one for all bands, expander style: 1:1 = no reduction, 2:1 = normal, higher = harder, towards a gate; the reduction never goes past Range), **Voice protect** (100% = voice untouched), **Attack** and **Release** (how fast it opens for the voice and closes after it), **St.link**. The six bands always cover the whole spectrum (20 Hz to 20 kHz). Defaults: Bias +2 dB, Range -48 dB, Ratio 10:1, Hysteresis 100%, Voice protect 60%, Attack 0.1 ms, Release 2 ms, St.link 0%. Adds about 21 ms of latency. |
 | **Live Tuner** | Real-time pitch correction (A4 = 440 Hz by default) with about **3.8 ms** of latency, built for live use and tracking. **Key** (C to B) and **Scale** (Chromatic, Major, Minor, Harmonic minor, Melodic minor, Dorian, Phrygian, Lydian, Mixolydian, Major pentatonic, Minor pentatonic, Blues): the voice is pulled only to notes of that scale; a sung note outside it goes to the nearest note that is in it. Chromatic (the default) uses every semitone. **Detune** moves the whole note grid smoothly by up to one semitone up or down, for beats that aren't tuned to A4 = 440 Hz (for example 432 Hz). Under it the tuner shows every conversion at once: A4 in Hz, cents, semitones, the frequency ratio and how many Hz above or below 440. You can also type the value: cents (`-31.8`), semitones (`-0.3 st`) or just the A4 frequency (`432`). Double-click returns to 440 Hz. Two main knobs. **Speed**: how fast the pitch is pulled to the nearest note of the scale, from a slow, gentle glide (about 0.8 s) to an instant, hard snap. **Naturalness**: what gets corrected. At 0% the exact pitch at every moment is corrected, so vibrato and small wobbles are flattened (robotic). At 100% only the centre of the note is corrected, so vibrato and natural inflection pass through while the note still lands in tune. Fast + 0% = hard robotic effect; slow + 100% = transparent tuning. Correction is always active (there is no hidden mode that switches it off by distance to the note). Breaths, noise and consonants are recognised as unpitched and pass through untouched. A display shows the target note, how far off you sing and how much is being corrected. |
 | **Saturator** | Analog-style saturation with Tape, Tube and Fuzz models: Drive, Tone, Mix, Output. |
 | **Reverb** | Algorithmic reverb: Size, Damping, Width, Pre-delay, Mix. |
@@ -204,16 +220,16 @@ There is no "Export" or "Bounce" dialog. Exporting is done by the **Recorder**, 
 3. Press **Stop** in the Recorder.
 4. The Recorder trims the silence at the start and end (below -60 dBFS, keeping 2 ms before the first sound and 50 ms after the last one so reverb tails are not cut), then asks where to save the 24-bit WAV. Cancel discards the take.
 
-The take is written to a temporary file while recording and deleted as soon as you stop. The WAV you save is the only file ZeroSave DAW leaves behind. The metronome and the **Listen** knob never affect it.
+The take is written to a temporary file while recording and deleted as soon as you stop. The WAV you save is the only file Ephemera leaves behind. The metronome and the **Listen** knob never affect it.
 
 The Recorder can also sit on a single track or a group to record just that part of the mix.
 
 ## VST3 plugins
 
 - At every start, the DAW scans the standard VST3 folder (`C:\Program Files\Common Files\VST3`). The scan runs in a separate process: found plugins appear in the browser while it runs, and a plugin that crashes the scan is skipped instead of taking the DAW down. **Rescan plugins** scans again.
-- Click an insert slot to open the plugin browser. Type to search by name, vendor or category; several words narrow the search (for example `comp eq`). Stock plugins are listed first, in orange and in alphabetical order, followed by third-party plugins, also A-Z. The list updates live while the scan is running, so newly found plugins appear without reopening it. Enter or double-click inserts the plugin, **Remove plugin** empties the slot.
+- Click an insert slot to open the plugin browser. Type to search by name, vendor or category; several words narrow the search (for example `comp eq`). Stock plugins (vendor "Ephemera") are listed first, in amber and in alphabetical order, followed by third-party plugins, also A-Z. The list updates live while the scan is running, so newly found plugins appear without reopening it. Enter or double-click inserts the plugin, **Remove plugin** empties the slot.
 - **Edit** opens the plugin's own window, detached from the main window. Closing it only hides it; the plugin keeps running.
-- Each VST3 plugin runs in its own `ZeroSave DAW` process, so you will see several of them in Task Manager. That is expected.
+- Each VST3 plugin runs in its own `Ephemera` process, so you will see several of them in Task Manager. That is expected.
 - A slot shows `[loading...]` while the plugin starts, `[failed: ...]` if it could not load, and `[crashed - bypassed]` if it crashed. The audio keeps going without it.
 
 Notes:
@@ -227,12 +243,14 @@ Notes:
 | Key | Action |
 |---|---|
 | Space | Play / Pause |
+| Space twice quickly | Stop and jump back to where you last placed the playhead |
 | Home | Go to the start |
 | V / C / P / D / S | Move / Cut / Points / Draw / Select tool |
 | Alt (while placing or dragging) | Disable grid snap |
 | Right-drag on the ruler | Set a loop region (right-click clears it) |
 | Ctrl + mouse wheel | Zoom the playlist around the mouse |
 | Mouse wheel over an insert slot | Move that plugin up or down the chain |
+| Mouse wheel over a Denoiser fader or diamond handle | 0.5 dB steps |
 | Delete, Backspace | Delete the selected clips (or tracks) |
 | Ctrl+A | Select all clips |
 | Ctrl+C | Copy the selected clips |
@@ -257,13 +275,13 @@ Notes:
 - Overlapping clips on a track all play at once; there is no take / comp lane switching yet.
 - Undo restores VST3 parameter values, but not a full preset change inside a plugin.
 - The VST3 plugin list is not saved (by design), so plugins are rescanned at every start.
-- Not built yet: clip fades and crossfades, a graphical note / pitch editor, a multiband compressor. External sidechain works in the stock Compressor, Gate / Expander and Pro EQ and in VST3 plugins that have a sidechain input; other stock plugins have none.
+- Not built yet: clip fades and crossfades, a graphical note / pitch editor, a multiband compressor. External sidechain works in the stock Compressor, Gate / Expander and Parametric EQ and in VST3 plugins that have a sidechain input; other stock plugins have none.
 
 ## Building from source
 
 The project is C++17 and uses [JUCE](https://juce.com) 7.0.12. Put JUCE in a `JUCE` folder next to `CMakeLists.txt`.
 
-- **Windows (Visual Studio or MinGW):** configure with CMake and build the `ZeroSaveHost` target.
+- **Windows (Visual Studio or MinGW):** configure with CMake and build the `ZeroSaveHost` target (it produces `Ephemera.exe`).
 - **Cross-compiling from Linux:** use the included `toolchain.cmake` with `x86_64-w64-mingw32-g++-posix`. Linking is static, so the resulting `.exe` depends only on Windows system DLLs.
 
 ```
@@ -276,6 +294,7 @@ Source files:
 | File | Contents |
 |---|---|
 | `App.cpp` | Main window, playlist, track headers, FX window, plugin browser, toolbar |
+| `zs_skin.h` | The analog look: materials, panels, keys, displays, meters, segment digits, logo |
 | `zs_engine.h` | Audio engine, routing, automation, loudness meter, undo history |
 | `zs_stock.h` | Stock plugin DSP |
 | `zs_stock2.h` | Channel EQ, Space, Stereo FX and Live Tuner DSP |
@@ -286,7 +305,11 @@ Source files:
 | `zs_remote.h` | Out-of-process VST3 hosting and plugin scanning |
 | `zs_common.h` | Shared types: parameters, filters |
 | `shm.cpp`, `shm.h` | Windows shared memory and events |
+| `fonts/` | The embedded typeface (see License) |
+| `icon/` | Program icon images (512 px and a simplified 32 px version) |
 
 ## License
 
-This project uses JUCE under the GPLv3, so ZeroSave DAW is distributed under the GNU General Public License v3.
+This project uses JUCE under the GPLv3, so Ephemera is distributed under the GNU General Public License v3.
+
+The interface typeface is TeX Gyre Heros (regular, bold and condensed), embedded in the program as a subset under the GUST Font License. The embedded copies are renamed "ZS Heros" as the license asks for modified versions; the original license notice is in `fonts/README-TeX-Gyre-Heros.txt`.
